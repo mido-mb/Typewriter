@@ -1078,7 +1078,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          '𝐀','
+                          '𝐀',
                           style: TextStyle(
                             color: const Color(0xFF20222A),
                             fontSize: 40 * u,
