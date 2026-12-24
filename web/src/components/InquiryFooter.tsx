@@ -32,7 +32,7 @@ const RELEASE_PACKS: readonly ReleasePack[] = [
     id: 'android',
     label: 'Android Keyboard & Companion App',
     formats: 'Flutter · Kotlin IME · APK',
-    size: 'app/ · v1.0.0',
+    size: 'app/ · v1.5.0 · 16.8 MB',
     summary:
       'Installable Android InputMethodService + Companion settings app with 7 sampled WAV strikes, 4,770-word prediction, and Classic view.',
     directory: 'app/',
@@ -40,7 +40,7 @@ const RELEASE_PACKS: readonly ReleasePack[] = [
       'git clone https://github.com/mido-mb/Typewriter.git',
       'cd Typewriter/app && flutter pub get && flutter build apk --release',
     ],
-    primaryLabel: 'Download APK Releases',
+    primaryLabel: 'Download APK 1.5.0 (16.8 MB)',
     primaryHref: 'https://github.com/mido-mb/Typewriter/releases/download/v1.5.0/Typewriter-1.5.0.apk',
     secondaryLabel: 'Browse app/ on GitHub',
     secondaryHref: `${REPO_URL}/tree/main/app`,
