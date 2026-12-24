@@ -1,20 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 import '../keyboard/keyboard_bridge.dart';
 
+final ValueNotifier<bool> companionDarkMode = ValueNotifier(false);
+
 class TypewriterCompanionApp extends StatelessWidget {
   const TypewriterCompanionApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Typewriter',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF20222A),
-        scaffoldBackgroundColor: const Color(0xFFF6F7FA),
+    return ValueListenableBuilder<bool>(
+      valueListenable: companionDarkMode,
+      builder: (context, dark, _) => MaterialApp(
+        title: 'Typewriter',
+        debugShowCheckedModeBanner: false,
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorSchemeSeed: const Color(0xFF20222A),
+          scaffoldBackgroundColor: (companionDarkMode.value ? const Color(0xFF12141A) : const Color(0xFFF6F7FA)),
+        ),
+        darkTheme: ThemeData(
+          useMaterial3: true,
+          brightness: Brightness.dark,
+          colorSchemeSeed: const Color(0xFF20222A),
+          scaffoldBackgroundColor: const Color(0xFF12141A),
+        ),
+        home: const CompanionHomeScreen(),
       ),
-      home: const CompanionHomeScreen(),
     );
   }
 }
@@ -55,6 +67,7 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
       _isEnabled = status.isEnabled;
       _isSelected = status.isSelected;
       _prefs = prefs;
+        companionDarkMode.value = prefs.darkMode;
     });
   }
 
@@ -75,7 +88,7 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7FA),
+      backgroundColor: (companionDarkMode.value ? const Color(0xFF12141A) : const Color(0xFFF6F7FA)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -116,7 +129,7 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
               'assets/images/typewriter_logo.png',
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
-                color: const Color(0xFFDCE0E8),
+                color: (companionDarkMode.value ? const Color(0xFF2A2E3A) : const Color(0xFFDCE0E8)),
                 alignment: Alignment.center,
                 child: const Text(
                   'T',
@@ -245,7 +258,7 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
   Widget _buildTestKeyboardCard() {
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: companionDarkMode.value ? const Color(0xFF1C1F27) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: const BorderSide(color: Color(0x14000000)),
@@ -268,7 +281,7 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
                 ),
                 IconButton(
                   onPressed: () => _testController.clear(),
-                  icon: const Icon(Icons.clear_rounded, size: 20, color: Color(0xFF6B7080)),
+                  icon: Icon(Icons.clear_rounded, size: 20, color: Color(0xFF6B7080)),
                   tooltip: 'Clear text',
                   visualDensity: VisualDensity.compact,
                 ),
@@ -280,7 +293,7 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
               maxLines: 6,
               cursorColor: const Color(0xFFE5A00D),
               cursorWidth: 2.5,
-              style: const TextStyle(fontSize: 18, height: 1.4, color: Color(0xFF1B1C20)),
+              style: TextStyle(fontSize: 18, height: 1.4, color: Color(0xFF1B1C20)),
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 hintText: 'Tap here to type with Typewriter...',
@@ -329,7 +342,7 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
   Widget _buildSettingsCard() {
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: companionDarkMode.value ? const Color(0xFF1C1F27) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: const BorderSide(color: Color(0x14000000)),

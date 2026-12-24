@@ -17,6 +17,7 @@ class TypewriterKeyboardPainter extends CustomPainter {
   final bool capsLock;
   final String actionLabel;
   final MechanismView mechanismView;
+  final bool darkMode;
 
   TypewriterKeyboardPainter({
     required this.physics,
@@ -27,6 +28,7 @@ class TypewriterKeyboardPainter extends CustomPainter {
     required this.capsLock,
     this.actionLabel = 'newline',
     this.mechanismView = MechanismView.classic,
+    this.darkMode = false,
   }) : super(repaint: physics);
 
   static const double _w = KeyboardMetrics.designWidth;
@@ -131,6 +133,12 @@ class TypewriterKeyboardPainter extends CustomPainter {
 
     // 1. Studio deck + top 17 CNC slots
     _drawDeck(canvas, size);
+    if (darkMode) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = const Color(0xFF0B0D12).withValues(alpha: 0.68),
+      );
+    }
     canvas.scale(scaleX, scaleY);
 
     // 2. Keybed shadow wells (classic & crystal modes only; blueprint uses clean bright studio ground)
@@ -1422,6 +1430,7 @@ class TypewriterKeyboardPainter extends CustomPainter {
         oldDelegate.capsLock != capsLock ||
         oldDelegate.actionLabel != actionLabel ||
         oldDelegate.mechanismView != mechanismView ||
+        oldDelegate.darkMode != darkMode ||
         oldDelegate.physics != physics;
   }
 }

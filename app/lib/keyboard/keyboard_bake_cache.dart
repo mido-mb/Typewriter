@@ -2009,8 +2009,17 @@ class KeyboardBakeCache {
       return;
     }
 
-    final useSans = isSans || isSansPunct;
-    final fontSize = isSans ? 39.0 : (isSansPunct ? 52.0 : (isNum123 ? 47.0 : 64.0));
+    final useSans = isSans ||
+        isSansPunct ||
+        layer == KeyboardLayer.arabic ||
+        layer == KeyboardLayer.arabicShift;
+    final fontSize = isSans
+        ? 39.0
+        : ((isSansPunct ||
+                layer == KeyboardLayer.arabic ||
+                layer == KeyboardLayer.arabicShift)
+            ? 52.0
+            : (isNum123 ? 47.0 : 64.0));
     final fontFamily = useSans ? 'sans-serif' : 'Arvo';
     final ty = useSans ? 0.5 : 1.0;
 
