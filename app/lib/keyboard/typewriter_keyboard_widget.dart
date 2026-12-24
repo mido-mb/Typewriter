@@ -1103,7 +1103,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        for (final ch in const ['ذ', 'ط', 'ظ']) ...[
+                        for (final ch in const ['ظ', 'ط', 'ذ']) ...[
                           Semantics(
                             button: true,
                             label: ch,
