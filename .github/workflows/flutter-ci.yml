@@ -4,18 +4,17 @@ permissions:
   contents: write
 
 on:
-  workflow_dispatch:
   push:
     branches: [main]
     paths:
       - 'app/**'
       - '.github/workflows/flutter-ci.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'app/**'
+    pull_request:
+        branches: [main]
+      paths:
+        - 'app/**'
       - '.github/workflows/flutter-ci.yml'
-  workflow_dispatch:
+    workflow_dispatch:
 
 jobs:
   analyze-test-build:
