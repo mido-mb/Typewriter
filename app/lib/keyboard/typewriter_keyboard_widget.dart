@@ -490,7 +490,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         prevNoSug != ctx.noSuggestions) {
       setState(() {
         if (ctx.isNumeric && !wasNumeric) {
-          _layer = KeyboardLayer.num;
+          _layer = _prefs.arabicLanguage ? KeyboardLayer.numArabic : KeyboardLayer.num;
         } else if (!ctx.isNumeric &&
             wasNumeric &&
             _layer == KeyboardLayer.num) {
@@ -713,10 +713,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     if (id == 'mode') {
       _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
       setState(() {
-        _layer = (_layer == KeyboardLayer.num || _layer == KeyboardLayer.sym)
+        _layer = (_layer == KeyboardLayer.num || _layer == KeyboardLayer.sym || _layer == KeyboardLayer.numArabic || _layer == KeyboardLayer.symArabic)
             ? (_prefs.arabicLanguage ? KeyboardLayer.arabic : KeyboardLayer.abc)
-            : KeyboardLayer.num;
-        _emojiOpen = false;
+            : (_prefs.arabicLanguage ? KeyboardLayer.numArabic : KeyboardLayer.num); _emojiOpen = false;
         _quickMenuOpen = false;
         _clipboardOpen = false;
       });
@@ -742,10 +741,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
           _layer = KeyboardLayer.arabicShift;
         } else if (_layer == KeyboardLayer.arabicShift) {
           _layer = KeyboardLayer.arabic;
-        } else if (_layer == KeyboardLayer.num) {
-          _layer = KeyboardLayer.sym;
-        } else {
-          _layer = KeyboardLayer.num;
+        } else if (_layer == KeyboardLayer.numArabic) { _layer = KeyboardLayer.symArabic; } else if (_layer == KeyboardLayer.num) {
+          _layer = KeyboardLayer.sym; } else if (_layer == KeyboardLayer.symArabic) { _layer = KeyboardLayer.numArabic; } else { _layer = _prefs.arabicLanguage ? KeyboardLayer.numArabic : KeyboardLayer.num;
         }
       });
       return;
@@ -1222,7 +1219,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
-    kArabicGeometry =
+    kSymbolsGeometry = (_layer == KeyboardLayer.numArabic || _layer == KeyboardLayer.symArabic) ? 2 : (_layer == KeyboardLayer.num || _layer == KeyboardLayer.sym) ? 1 : 0; kArabicGeometry =
         _layer == KeyboardLayer.arabic || _layer == KeyboardLayer.arabicShift;
     return LayoutBuilder(
       builder: (context, constraints) {
