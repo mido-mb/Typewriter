@@ -29,11 +29,27 @@ android {
         versionName = flutter.versionName
     }
 
+    // Stable release signing: keystore + passwords come only from CI
+    // environment (cache/secret), never from code or commits.
+    signingConfigs {
+        if (System.getenv("TYPEWRITER_KEYSTORE") != null) {
+            create("release") {
+                storeFile = file(System.getenv("TYPEWRITER_KEYSTORE"))
+                storePassword = System.getenv("TYPEWRITER_STORE_PASSWORD")
+                keyAlias = System.getenv("TYPEWRITER_KEY_ALIAS") ?: "typewriter"
+                keyPassword = System.getenv("TYPEWRITER_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (System.getenv("TYPEWRITER_KEYSTORE") != null)
+                signingConfigs.getByName("release")
+            else
+                signingConfigs.getByName("debug")
         }
     }
 }

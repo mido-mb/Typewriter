@@ -1,6 +1,10 @@
 name: Flutter Android CI
 
+permissions:
+  contents: write
+
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -43,6 +47,31 @@ jobs:
       - name: Run Flutter unit & widget tests
         run: flutter test
 
+      - name: Restore stable signing key (CI cache only)
+        id: signing-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.typewriter-signing
+          key: typewriter-signing-v1
+
+      - name: Create signing key if first run
+        if: steps.signing-cache.outputs.cache-hit != 'true'
+        working-directory: .
+        run: |
+          mkdir -p ~/.typewriter-signing
+          openssl rand -base64 32 | tr -d '\n' > ~/.typewriter-signing/password.txt
+          keytool -genkeypair -v -keystore ~/.typewriter-signing/release.jks -alias typewriter -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/.typewriter-signing/password.txt)" -keypass "$(cat ~/.typewriter-signing/password.txt)" -dname "CN=Typewriter, O=mido-mb, C=DZ"
+
+      - name: Export signing environment
+        working-directory: .
+        run: |
+          PW="$(cat ~/.typewriter-signing/password.txt)"
+          echo "::add-mask::$PW"
+          echo "TYPEWRITER_KEYSTORE=$HOME/.typewriter-signing/release.jks" >> "$GITHUB_ENV"
+          echo "TYPEWRITER_STORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+          echo "TYPEWRITER_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
+          echo "TYPEWRITER_KEY_ALIAS=typewriter" >> "$GITHUB_ENV"
+
       - name: Build release APK
         run: flutter build apk --release
 
@@ -52,3 +81,13 @@ jobs:
           name: typewriter-android-release-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+
+      - name: Publish GitHub Release APK
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(grep '^version:' app/pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)"
+          cp app/build/app/outputs/flutter-apk/app-release.apk "Typewriter-$VERSION.apk"
+          gh release create "v$VERSION" "Typewriter-$VERSION.apk" --title "Typewriter $VERSION" --notes "Arabic/English switch (red dot), decorative font (yellow dot), dark mode, offline instant translation, pinned clipboard. Original author: The-habib (MIT)." || gh release upload "v$VERSION" "Typewriter-$VERSION.apk" --clobber
