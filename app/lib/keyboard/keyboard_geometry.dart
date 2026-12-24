@@ -756,63 +756,109 @@ const List<KeyDef> kBaseKeyDefs = [
 /// Arabic geometry: exact standard rows (11 / 11 / 10) as proper
 /// porcelain keys with the same raised metal levers (bars + stems),
 /// press movement and sounds as every other key.
+/// Standard keyboard arrangement (like Gboard): one even 132u column
+/// grid filling the full width, 8u edge clearance, shift/backspace and
+/// mode/return 1.5 columns, comma/emoji/dot 1 column and a wide space
+/// bar. Only centres/widths move; levers, stems, movement and sounds
+/// are the measured typewriter ones, shifted with their key.
+KeyDef _moved(KeyDef k, double x, double w) {
+  final dx = x - k.x;
+  final s = k.stem;
+  return KeyDef(
+    id: k.id, row: k.row, col: k.col, x: x, y: k.y, w: w, h: k.h,
+    bars: k.bars, special: k.special, pill: k.pill, isRed: k.isRed,
+    heavy: k.heavy,
+    stem: s == null
+        ? null
+        : StemDef(
+            x: s.x + dx,
+            len: s.len,
+            knuckle: s.knuckle == null
+                ? null
+                : KnuckleDef(
+                    x: s.knuckle!.x + dx,
+                    y: s.knuckle!.y,
+                    w: s.knuckle!.w,
+                  ),
+          ),
+  );
+}
+double _stdX(KeyDef k) => k.row == 0
+    ? 66 + 132.0 * k.col
+    : k.row == 1
+        ? 132 + 132.0 * k.col
+        : 264 + 132.0 * k.col;
+final List<KeyDef> kStandardKeyDefs = [
+  for (final k in kBaseKeyDefs)
+    switch (k.id) {
+      'shift' => _moved(k, 99, 182),
+      'backspace' => _moved(k, 1221, 182),
+      'mode' => _moved(k, 99, 182),
+      'comma' => _moved(k, 264, 116),
+      'emoji' => _moved(k, 396, 116),
+      'space' => _moved(k, 726, 512),
+      'dot' => _moved(k, 1056, 116),
+      'return' => _moved(k, 1221, 182),
+      _ => _moved(k, _stdX(k), 116),
+    },
+];
 bool kArabicGeometry = false;
-List<KeyDef> get kKeyDefs => kArabicGeometry ? kArabicKeyDefs : kBaseKeyDefs;
+List<KeyDef> get kKeyDefs => kArabicGeometry ? kArabicKeyDefs : kStandardKeyDefs;
 final List<KeyDef> kArabicKeyDefs = [
   for (int i = 0; i < 11; i++)
     KeyDef(
       id: 'r1_$i',
       row: 0,
       col: i,
-      x: 70.0 + 118.0 * i,
+      x: 60.0 + 120.0 * i,
       y: 365,
       w: 104,
       h: 104,
       bars: [i % 17],
-      stem: StemDef(x: 70.0 + 118.0 * i, len: 112),
+      stem: StemDef(x: 60.0 + 120.0 * i, len: 112),
     ),
   for (int i = 0; i < 11; i++)
     KeyDef(
       id: 'r2_$i',
       row: 1,
       col: i,
-      x: 70.0 + 118.0 * i,
+      x: 60.0 + 120.0 * i,
       y: 500,
       w: 104,
       h: 104,
       bars: [(i * 2) % 17],
-      stem: StemDef(x: 70.0 + 118.0 * i, len: 94),
+      stem: StemDef(x: 60.0 + 120.0 * i, len: 94),
     ),
   const KeyDef(
     id: 'shift',
     row: 2,
     col: -1,
-    x: 62,
+    x: 55,
     y: 645,
     w: 104,
     h: 104,
     bars: ['L0'],
     special: KeySpecial.shift,
     pill: true,
-    stem: StemDef(x: 80, len: 84),
+    stem: StemDef(x: 55, len: 84),
   ),
   for (int i = 0; i < 10; i++)
     KeyDef(
       id: 'r3_$i',
       row: 2,
       col: i,
-      x: 175.0 + 108.0 * i,
+      x: 165.0 + 110.0 * i,
       y: 645,
       w: 96,
       h: 104,
       bars: [(i * 2 + 1) % 17],
-      stem: StemDef(x: 175.0 + 108.0 * i, len: 84),
+      stem: StemDef(x: 165.0 + 110.0 * i, len: 84),
     ),
   const KeyDef(
     id: 'backspace',
     row: 2,
     col: 10,
-    x: 1252,
+    x: 1265,
     y: 645,
     w: 104,
     h: 104,
@@ -820,78 +866,8 @@ final List<KeyDef> kArabicKeyDefs = [
     special: KeySpecial.backspace,
     isRed: true,
     pill: true,
-    stem: StemDef(x: 1234, len: 84),
+    stem: StemDef(x: 1265, len: 84),
   ),
-  const KeyDef(
-    id: 'mode',
-    row: 3,
-    col: 0,
-    x: 102,
-    y: 804,
-    w: 178,
-    h: 114,
-    bars: ['L0'],
-    special: KeySpecial.mode,
-    pill: true,
-  ),
-  const KeyDef(
-    id: 'comma',
-    row: 3,
-    col: 1,
-    x: 255,
-    y: 804,
-    w: 104,
-    h: 114,
-    bars: ['L1'],
-    stem: StemDef(x: 255, len: 60),
-  ),
-  const KeyDef(
-    id: 'emoji',
-    row: 3,
-    col: 2,
-    x: 375,
-    y: 804,
-    w: 104,
-    h: 114,
-    bars: [0],
-    special: KeySpecial.emoji,
-    stem: StemDef(x: 375, len: 60),
-  ),
-  const KeyDef(
-    id: 'space',
-    row: 3,
-    col: 3,
-    x: 660,
-    y: 804,
-    w: 430,
-    h: 114,
-    bars: ['SPACE'],
-    special: KeySpecial.space,
-    pill: true,
-    heavy: true,
-  ),
-  const KeyDef(
-    id: 'dot',
-    row: 3,
-    col: 4,
-    x: 945,
-    y: 804,
-    w: 104,
-    h: 114,
-    bars: [16],
-    stem: StemDef(x: 945, len: 60),
-  ),
-  const KeyDef(
-    id: 'return',
-    row: 3,
-    col: 5,
-    x: 1145,
-    y: 804,
-    w: 280,
-    h: 114,
-    bars: ['R1', 'R0'],
-    special: KeySpecial.returnKey,
-    pill: true,
-    heavy: true,
-  ),
+  // Bottom row: same standard grid as English.
+  ...kStandardKeyDefs.where((k) => k.row == 3),
 ];

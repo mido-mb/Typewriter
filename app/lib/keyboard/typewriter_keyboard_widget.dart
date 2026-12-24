@@ -1357,7 +1357,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                 // Globe (top-left): Arabic / English language switch. Same size,
                 // level and offset as the decorative button opposite it.
                 Positioned(
-                  top: 142 * sy,
+                  top: 148 * sy,
                   left: 22 * u,
                   child: Semantics(
                     button: true,
@@ -1388,28 +1388,13 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         );
                       },
                       child: Container(
-                        width: 64 * u,
-                        height: 64 * u,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFFD61C33),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            width: 2.5 * u,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.28),
-                              blurRadius: 10 * u,
-                              offset: Offset(0, 4 * u),
-                            ),
-                          ],
-                        ),
+                        width: 96 * u,
+                        height: 96 * u,
                         alignment: Alignment.center,
                         child: Icon(
                           Icons.language_rounded,
-                          size: 42 * u,
-                          color: Colors.white,
+                          size: 76 * u,
+                          color: const Color(0xFF20222A),
                         ),
                       ),
                     ),
@@ -1418,7 +1403,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                 // Decorated A (top-right): decorative font toggle, symmetrical
                 // with the globe language button (same top, size and offset).
                 Positioned(
-                  top: 142 * sy,
+                  top: 148 * sy,
                   right: 22 * u,
                   child: Semantics(
                     button: true,
@@ -1442,33 +1427,14 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         );
                       },
                       child: Container(
-                        width: 64 * u,
-                        height: 64 * u,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _prefs.decorativeFont
-                              ? const Color(0xFFFFC400)
-                              : const Color(0xFFF5C542).withValues(alpha: 0.55),
-                          border: Border.all(
-                            color: _prefs.decorativeFont
-                                ? const Color(0xFF20222A)
-                                : Colors.white.withValues(alpha: 0.85),
-                            width: (_prefs.decorativeFont ? 4.0 : 2.5) * u,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.28),
-                              blurRadius: 10 * u,
-                              offset: Offset(0, 4 * u),
-                            ),
-                          ],
-                        ),
+                        width: 96 * u,
+                        height: 96 * u,
                         alignment: Alignment.center,
                         child: Text(
                           '𝐀',
                           style: TextStyle(
                             color: const Color(0xFF20222A),
-                            fontSize: 40 * u,
+                            fontSize: 72 * u,
                             fontWeight: FontWeight.w700,
                             height: 1.0,
                           ),
@@ -1560,25 +1526,6 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                       ],
                     ),
                   ),
-                // Space bar shows the language name, as in standard keyboards.
-                Positioned(
-                  top: 772 * sy,
-                  left: 445 * u,
-                  width: 430 * u,
-                  child: IgnorePointer(
-                    child: Center(
-                      child: Text(
-                        _prefs.arabicLanguage ? 'العربية' : 'English',
-                        style: TextStyle(
-                          color: const Color(0xFF646876),
-                          fontSize: 34 * u,
-                          fontWeight: FontWeight.w600,
-                          height: 1.0,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
                 // Accent Popover Overlay
                 if (_accentOwnerKeyId != null && _accentOptions.isNotEmpty)
                   _buildAccentPopover(u, sy),
@@ -1816,8 +1763,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         ),
                         child: Icon(
                           Icons.backspace_outlined,
-                          size: 38 * u,
-                          color: Colors.white,
+                        size: 38 * u,
+                        color: Colors.white,
                         ),
                       ),
                     ),
