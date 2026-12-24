@@ -18,15 +18,28 @@ class GridMenuIconPainter extends CustomPainter {
       ..color = color;
 
     const r = Radius.circular(1.5);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3.2, 3.2, 7.1, 7.1), r), paint);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(13.7, 3.2, 7.1, 7.1), r), paint);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3.2, 13.7, 7.1, 7.1), r), paint);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(13.7, 13.7, 7.1, 7.1), r), paint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(3.2, 3.2, 7.1, 7.1), r),
+      paint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(13.7, 3.2, 7.1, 7.1), r),
+      paint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(3.2, 13.7, 7.1, 7.1), r),
+      paint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(13.7, 13.7, 7.1, 7.1), r),
+      paint,
+    );
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant GridMenuIconPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant GridMenuIconPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class GlobeIconPainter extends CustomPainter {
@@ -47,7 +60,10 @@ class GlobeIconPainter extends CustomPainter {
       ..color = color;
 
     canvas.drawCircle(const Offset(18, 18), 13.2, paint);
-    canvas.drawOval(Rect.fromCenter(center: const Offset(18, 18), width: 13.2, height: 26.4), paint);
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(18, 18), width: 13.2, height: 26.4),
+      paint,
+    );
     canvas.drawLine(const Offset(4.8, 18), const Offset(31.2, 18), paint);
 
     final topArc = Path()
@@ -66,7 +82,8 @@ class GlobeIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant GlobeIconPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant GlobeIconPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class MicIconPainter extends CustomPainter {
@@ -88,13 +105,20 @@ class MicIconPainter extends CustomPainter {
       ..color = color;
 
     canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(13.2, 5.5, 9.6, 16.2), const Radius.circular(4.8)),
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(13.2, 5.5, 9.6, 16.2),
+        const Radius.circular(4.8),
+      ),
       paint,
     );
 
     final cradle = Path()
       ..moveTo(8.8, 17.5)
-      ..arcToPoint(const Offset(27.2, 17.5), radius: const Radius.circular(9.2), clockwise: false);
+      ..arcToPoint(
+        const Offset(27.2, 17.5),
+        radius: const Radius.circular(9.2),
+        clockwise: false,
+      );
     canvas.drawPath(cradle, paint);
 
     canvas.drawLine(const Offset(18, 26.7), const Offset(18, 31), paint);
@@ -104,5 +128,6 @@ class MicIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant MicIconPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant MicIconPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

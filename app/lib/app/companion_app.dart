@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../keyboard/keyboard_bridge.dart';
 
 final ValueNotifier<bool> companionDarkMode = ValueNotifier(false);
@@ -17,7 +18,9 @@ class TypewriterCompanionApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           colorSchemeSeed: const Color(0xFF20222A),
-          scaffoldBackgroundColor: (companionDarkMode.value ? const Color(0xFF12141A) : const Color(0xFFF6F7FA)),
+          scaffoldBackgroundColor: (companionDarkMode.value
+              ? const Color(0xFF12141A)
+              : const Color(0xFFF6F7FA)),
         ),
         darkTheme: ThemeData(
           useMaterial3: true,
@@ -67,11 +70,15 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
       _isEnabled = status.isEnabled;
       _isSelected = status.isSelected;
       _prefs = prefs;
-        companionDarkMode.value = prefs.darkMode;
+      companionDarkMode.value = prefs.darkMode;
     });
   }
 
-  Future<void> _setPref(String key, Object value, KeyboardPreferences next) async {
+  Future<void> _setPref(
+    String key,
+    Object value,
+    KeyboardPreferences next,
+  ) async {
     setState(() {
       _prefs = next;
     });
@@ -88,7 +95,9 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: (companionDarkMode.value ? const Color(0xFF12141A) : const Color(0xFFF6F7FA)),
+      backgroundColor: (companionDarkMode.value
+          ? const Color(0xFF12141A)
+          : const Color(0xFFF6F7FA)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -126,10 +135,12 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
           child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: Image.asset(
-              'assets/images/typewriter_logo.png',
+              'assets/images/typewriter_logo.webp',
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
-                color: (companionDarkMode.value ? const Color(0xFF2A2E3A) : const Color(0xFFDCE0E8)),
+                color: (companionDarkMode.value
+                    ? const Color(0xFF2A2E3A)
+                    : const Color(0xFFDCE0E8)),
                 alignment: Alignment.center,
                 child: const Text(
                   'T',
@@ -190,8 +201,12 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
             Row(
               children: [
                 Icon(
-                  _isEnabled ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-                  color: _isEnabled ? const Color(0xFF22C55E) : const Color(0xFFE5A00D),
+                  _isEnabled
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked,
+                  color: _isEnabled
+                      ? const Color(0xFF22C55E)
+                      : const Color(0xFFE5A00D),
                   size: 20,
                 ),
                 const SizedBox(width: 10),
@@ -207,12 +222,17 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
                 TextButton(
                   onPressed: () async {
                     await CompanionAppBridge.openInputMethodSettings();
-                    Future.delayed(const Duration(milliseconds: 500), _refreshStatusAndPrefs);
+                    Future.delayed(
+                      const Duration(milliseconds: 500),
+                      _refreshStatusAndPrefs,
+                    );
                   },
                   child: Text(
                     _isEnabled ? 'Settings' : 'Enable',
                     style: TextStyle(
-                      color: allReady ? const Color(0xFF15803D) : const Color(0xFFE5A00D),
+                      color: allReady
+                          ? const Color(0xFF15803D)
+                          : const Color(0xFFE5A00D),
                     ),
                   ),
                 ),
@@ -221,8 +241,12 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
             Row(
               children: [
                 Icon(
-                  _isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-                  color: _isSelected ? const Color(0xFF22C55E) : const Color(0xFFE5A00D),
+                  _isSelected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked,
+                  color: _isSelected
+                      ? const Color(0xFF22C55E)
+                      : const Color(0xFFE5A00D),
                   size: 20,
                 ),
                 const SizedBox(width: 10),
@@ -238,12 +262,17 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
                 TextButton(
                   onPressed: () async {
                     await CompanionAppBridge.showInputMethodPicker();
-                    Future.delayed(const Duration(milliseconds: 500), _refreshStatusAndPrefs);
+                    Future.delayed(
+                      const Duration(milliseconds: 500),
+                      _refreshStatusAndPrefs,
+                    );
                   },
                   child: Text(
                     _isSelected ? 'Switch' : 'Select',
                     style: TextStyle(
-                      color: allReady ? const Color(0xFF15803D) : const Color(0xFFE5A00D),
+                      color: allReady
+                          ? const Color(0xFF15803D)
+                          : const Color(0xFFE5A00D),
                     ),
                   ),
                 ),
@@ -281,7 +310,11 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
                 ),
                 IconButton(
                   onPressed: () => _testController.clear(),
-                  icon: Icon(Icons.clear_rounded, size: 20, color: Color(0xFF6B7080)),
+                  icon: Icon(
+                    Icons.clear_rounded,
+                    size: 20,
+                    color: Color(0xFF6B7080),
+                  ),
                   tooltip: 'Clear text',
                   visualDensity: VisualDensity.compact,
                 ),
@@ -293,7 +326,11 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
               maxLines: 6,
               cursorColor: const Color(0xFFE5A00D),
               cursorWidth: 2.5,
-              style: TextStyle(fontSize: 18, height: 1.4, color: Color(0xFF1B1C20)),
+              style: TextStyle(
+                fontSize: 18,
+                height: 1.4,
+                color: Color(0xFF1B1C20),
+              ),
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 hintText: 'Tap here to type with Typewriter...',
@@ -304,32 +341,13 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(
-                  child: SegmentedButton<int>(
-                    showSelectedIcon: false,
-                    style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    segments: const [
-                      ButtonSegment(value: 0, label: Text('Classic', style: TextStyle(fontSize: 12))),
-                      ButtonSegment(value: 1, label: Text('Crystal', style: TextStyle(fontSize: 12))),
-                      ButtonSegment(value: 2, label: Text('Blueprint', style: TextStyle(fontSize: 12))),
-                    ],
-                    selected: {_prefs.mechanismView},
-                    onSelectionChanged: (sel) {
-                      final v = sel.first;
-                      _setPref('mechanismView', v, _prefs.copyWith(mechanismView: v));
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
                 FilterChip(
                   label: const Text('Slow-Mo', style: TextStyle(fontSize: 12)),
                   selected: _prefs.slowMo,
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  onSelected: (v) => _setPref('slowMo', v, _prefs.copyWith(slowMo: v)),
+                  onSelected: (v) =>
+                      _setPref('slowMo', v, _prefs.copyWith(slowMo: v)),
                 ),
               ],
             ),
@@ -353,7 +371,8 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
             title: const Text('Mechanical Typewriter Audio'),
             subtitle: const Text('Ribbon strike clack + brass carriage bell'),
             value: _prefs.soundEnabled,
-            onChanged: (v) => _setPref('soundEnabled', v, _prefs.copyWith(soundEnabled: v)),
+            onChanged: (v) =>
+                _setPref('soundEnabled', v, _prefs.copyWith(soundEnabled: v)),
           ),
           ListTile(
             title: const Text('Audio Volume'),
@@ -362,7 +381,11 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
               min: 0.1,
               max: 1.0,
               onChanged: _prefs.soundEnabled
-                  ? (v) => _setPref('soundVolume', v, _prefs.copyWith(soundVolume: v))
+                  ? (v) => _setPref(
+                      'soundVolume',
+                      v,
+                      _prefs.copyWith(soundVolume: v),
+                    )
                   : null,
             ),
           ),
@@ -392,8 +415,13 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
                     selected: {_prefs.hapticsLevel},
                     onSelectionChanged: (sel) {
                       final v = sel.first;
-                      _setPref('hapticsLevel', v, _prefs.copyWith(hapticsLevel: v));
-                      if (v > 0) CompanionAppBridge.hapticTick(v, heavy: v == 2);
+                      _setPref(
+                        'hapticsLevel',
+                        v,
+                        _prefs.copyWith(hapticsLevel: v),
+                      );
+                      if (v > 0)
+                        CompanionAppBridge.hapticTick(v, heavy: v == 2);
                     },
                   ),
                 ),
@@ -404,35 +432,50 @@ class _CompanionHomeScreenState extends State<CompanionHomeScreen>
             title: const Text('Auto-Capitalization'),
             subtitle: const Text('Capitalize first word of sentences'),
             value: _prefs.autoCaps,
-            onChanged: (v) => _setPref('autoCaps', v, _prefs.copyWith(autoCaps: v)),
+            onChanged: (v) =>
+                _setPref('autoCaps', v, _prefs.copyWith(autoCaps: v)),
           ),
           SwitchListTile(
             title: const Text('Predictive Text Bar'),
             subtitle: const Text('Show 3-slot live word suggestions'),
             value: _prefs.predictionsEnabled,
-            onChanged: (v) =>
-                _setPref('predictionsEnabled', v, _prefs.copyWith(predictionsEnabled: v)),
+            onChanged: (v) => _setPref(
+              'predictionsEnabled',
+              v,
+              _prefs.copyWith(predictionsEnabled: v),
+            ),
           ),
           SwitchListTile(
             title: const Text('Auto-Correct on Space'),
-            subtitle: const Text('Fix typos & contractions automatically on Space'),
+            subtitle: const Text(
+              'Fix typos & contractions automatically on Space',
+            ),
             value: _prefs.autoCorrectOnSpace,
-            onChanged: (v) =>
-                _setPref('autoCorrectOnSpace', v, _prefs.copyWith(autoCorrectOnSpace: v)),
+            onChanged: (v) => _setPref(
+              'autoCorrectOnSpace',
+              v,
+              _prefs.copyWith(autoCorrectOnSpace: v),
+            ),
           ),
           SwitchListTile(
             title: const Text('Spacebar Cursor Trackpad'),
             subtitle: const Text('Hold & slide on Spacebar to move cursor'),
             value: _prefs.spacebarTrackpad,
-            onChanged: (v) =>
-                _setPref('spacebarTrackpad', v, _prefs.copyWith(spacebarTrackpad: v)),
+            onChanged: (v) => _setPref(
+              'spacebarTrackpad',
+              v,
+              _prefs.copyWith(spacebarTrackpad: v),
+            ),
           ),
           SwitchListTile(
             title: const Text('Double-Space Period'),
             subtitle: const Text('Double-tap Spacebar to insert ". "'),
             value: _prefs.doubleSpacePeriod,
-            onChanged: (v) =>
-                _setPref('doubleSpacePeriod', v, _prefs.copyWith(doubleSpacePeriod: v)),
+            onChanged: (v) => _setPref(
+              'doubleSpacePeriod',
+              v,
+              _prefs.copyWith(doubleSpacePeriod: v),
+            ),
           ),
           SwitchListTile(
             title: const Text('Slow-Motion Physics (0.25×)'),

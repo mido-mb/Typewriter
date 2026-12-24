@@ -118,7 +118,8 @@ class _TestBridge implements ClipboardCapableBridge {
   Future<void> hapticTick(int level, {bool heavy = false}) async {}
 
   @override
-  Future<KeyboardPreferences> getPreferences() async => const KeyboardPreferences();
+  Future<KeyboardPreferences> getPreferences() async =>
+      const KeyboardPreferences();
 
   @override
   Future<void> setPreference(String key, Object value) async {}
@@ -159,157 +160,184 @@ void main() {
   });
 
   group('PredictionEngine', () {
-    test('Matches reference video predictions and general English prefixes', () {
-      final p1 = PredictionEngine.predict('typewr');
-      expect(p1.items, ['“typewr”', 'typer', 'typewriter']);
-      expect(p1.highlightIndex, 1);
+    test(
+      'Matches reference video predictions and general English prefixes',
+      () {
+        final p1 = PredictionEngine.predict('typewr');
+        expect(p1.items, ['“typewr”', 'typer', 'typewriter']);
+        expect(p1.highlightIndex, 1);
 
-      final p2 = PredictionEngine.predict('swi');
-      expect(p2.items, ['“swi”', 'swim', 'swing']);
-      expect(p2.highlightIndex, 1);
+        final p2 = PredictionEngine.predict('swi');
+        expect(p2.items, ['“swi”', 'swim', 'swing']);
+        expect(p2.highlightIndex, 1);
 
-      final p3 = PredictionEngine.predict('mecha');
-      expect(p3.items[0], '“mecha”');
-      expect(p3.items[1], 'mechanical');
-    });
+        final p3 = PredictionEngine.predict('mecha');
+        expect(p3.items[0], '“mecha”');
+        expect(p3.items[1], 'mechanical');
+      },
+    );
 
-    test('4,700+ bundled corpus, word learning, and autocorrect heuristics', () {
-      PredictionEngine.loadFromRawText('definitely separate receive\nquasarquantum\n');
-      expect(PredictionEngine.autoCorrectSuggestion('teh'), 'the');
-      expect(PredictionEngine.autoCorrectSuggestion('definately'), 'definitely');
-      expect(PredictionEngine.autoCorrectSuggestion('dont'), "don't");
-      expect(PredictionEngine.autoCorrectSuggestion('h1'), isNull);
-      expect(PredictionEngine.autoCorrectSuggestion('the'), isNull);
+    test(
+      '4,700+ bundled corpus, word learning, and autocorrect heuristics',
+      () {
+        PredictionEngine.loadFromRawText(
+          'definitely separate receive\nquasarquantum\n',
+        );
+        expect(PredictionEngine.autoCorrectSuggestion('teh'), 'the');
+        expect(
+          PredictionEngine.autoCorrectSuggestion('definately'),
+          'definitely',
+        );
+        expect(PredictionEngine.autoCorrectSuggestion('dont'), "don't");
+        expect(PredictionEngine.autoCorrectSuggestion('h1'), isNull);
+        expect(PredictionEngine.autoCorrectSuggestion('the'), isNull);
 
-      PredictionEngine.learnWord('Quasar');
-      final learned = PredictionEngine.predict('qua');
-      expect(learned.items.map((e) => e.toLowerCase()), contains('quasar'));
-      final bigram = PredictionEngine.predict('hello ');
-      expect(bigram.items, ['everyone', 'there', 'friend']);
-    });
+        PredictionEngine.learnWord('Quasar');
+        final learned = PredictionEngine.predict('qua');
+        expect(learned.items.map((e) => e.toLowerCase()), contains('quasar'));
+        final bigram = PredictionEngine.predict('hello ');
+        expect(bigram.items, ['everyone', 'there', 'friend']);
+      },
+    );
   });
 
   group('TypewriterKeyboardWidget & CompanionApp', () {
-    testWidgets('Tapping keys updates text, switches layers, and preserves Space rollover', (tester) async {
-      final controller = TextEditingController();
-      const prefs = KeyboardPreferences(soundEnabled: false, hapticsLevel: 0);
-      final bridge = _TestBridge(controller);
+    testWidgets(
+      'Tapping keys updates text, switches layers, and preserves Space rollover',
+      (tester) async {
+        final controller = TextEditingController();
+        const prefs = KeyboardPreferences(soundEnabled: false, hapticsLevel: 0);
+        final bridge = _TestBridge(controller);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                width: 396,
-                height: 396 * KeyboardMetrics.aspectRatio,
-                child: TypewriterKeyboardWidget(
-                  bridge: bridge,
-                  initialPreferences: prefs,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: 396,
+                  height: 396 * KeyboardMetrics.aspectRatio,
+                  child: TypewriterKeyboardWidget(
+                    bridge: bridge,
+                    initialPreferences: prefs,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      // Tap 'H' (r2_5) -> (788, 482) in 1320x1100 scaled to 396
-      final scale = 396.0 / 1320.0;
-      final kbTopLeft = tester.getTopLeft(find.byType(TypewriterKeyboardWidget));
-      await tester.tapAt(kbTopLeft + Offset(788 * scale, 482 * scale));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.text, 'h');
+        // Tap 'H' (r2_5) -> (788, 482) in 1320x1100 scaled to 396
+        final scale = 396.0 / 1320.0;
+        final kbTopLeft = tester.getTopLeft(
+          find.byType(TypewriterKeyboardWidget),
+        );
+        await tester.tapAt(kbTopLeft + Offset(788 * scale, 482 * scale));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(controller.text, 'h');
 
-      // Tap '123' mode key (114, 852)
-      await tester.tapAt(kbTopLeft + Offset(114 * scale, 852 * scale));
-      await tester.pump(const Duration(milliseconds: 50));
+        // Tap '123' mode key (114, 852)
+        await tester.tapAt(kbTopLeft + Offset(114 * scale, 852 * scale));
+        await tester.pump(const Duration(milliseconds: 50));
 
-      // Tap '1' (r1_0) -> (84, 308)
-      await tester.tapAt(kbTopLeft + Offset(84 * scale, 308 * scale));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.text, 'h1');
+        // Tap '1' (r1_0) -> (84, 308)
+        await tester.tapAt(kbTopLeft + Offset(84 * scale, 308 * scale));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(controller.text, 'h1');
 
-      // Switch back to ABC and verify instant spacebar + two-thumb rollover order
-      await tester.tapAt(kbTopLeft + Offset(114 * scale, 852 * scale));
-      await tester.pump(const Duration(milliseconds: 20));
-      final g1 = await tester.startGesture(kbTopLeft + Offset(660 * scale, 852 * scale)); // Space down
-      await tester.pump(const Duration(milliseconds: 10));
-      final g2 = await tester.startGesture(kbTopLeft + Offset(596 * scale, 308 * scale)); // T down before Space up
-      await tester.pump(const Duration(milliseconds: 10));
-      await g1.up();
-      await g2.up();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(controller.text, 'h1 t');
-    });
+        // Switch back to ABC and verify instant spacebar + two-thumb rollover order
+        await tester.tapAt(kbTopLeft + Offset(114 * scale, 852 * scale));
+        await tester.pump(const Duration(milliseconds: 20));
+        final g1 = await tester.startGesture(
+          kbTopLeft + Offset(660 * scale, 852 * scale),
+        ); // Space down
+        await tester.pump(const Duration(milliseconds: 10));
+        final g2 = await tester.startGesture(
+          kbTopLeft + Offset(596 * scale, 308 * scale),
+        ); // T down before Space up
+        await tester.pump(const Duration(milliseconds: 10));
+        await g1.up();
+        await g2.up();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(controller.text, 'h1 t');
+      },
+    );
 
-    testWidgets('Autocorrect on Space, Backspace Undo, Shift-drag & Backspace swipe word delete', (tester) async {
-      final controller = TextEditingController();
-      const prefs = KeyboardPreferences(
-        soundEnabled: false,
-        hapticsLevel: 0,
-        autoCaps: false,
-        autoCorrectOnSpace: true,
-        doubleSpacePeriod: false,
-      );
-      final bridge = _TestBridge(controller);
+    testWidgets(
+      'Autocorrect on Space, Backspace Undo, Shift-drag & Backspace swipe word delete',
+      (tester) async {
+        final controller = TextEditingController();
+        const prefs = KeyboardPreferences(
+          soundEnabled: false,
+          hapticsLevel: 0,
+          autoCaps: false,
+          autoCorrectOnSpace: true,
+          doubleSpacePeriod: false,
+        );
+        final bridge = _TestBridge(controller);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                width: 396,
-                height: 396 * KeyboardMetrics.aspectRatio,
-                child: TypewriterKeyboardWidget(
-                  bridge: bridge,
-                  initialPreferences: prefs,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: 396,
+                  height: 396 * KeyboardMetrics.aspectRatio,
+                  child: TypewriterKeyboardWidget(
+                    bridge: bridge,
+                    initialPreferences: prefs,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      final scale = 396.0 / 1320.0;
-      final kbTopLeft = tester.getTopLeft(find.byType(TypewriterKeyboardWidget));
-      Offset keyPos(String id) {
-        final d = kKeyDefs.firstWhere((k) => k.id == id);
-        return kbTopLeft + Offset(d.x * scale, d.y * scale);
-      }
+        final scale = 396.0 / 1320.0;
+        final kbTopLeft = tester.getTopLeft(
+          find.byType(TypewriterKeyboardWidget),
+        );
+        Offset keyPos(String id) {
+          final d = kKeyDefs.firstWhere((k) => k.id == id);
+          return kbTopLeft + Offset(d.x * scale, d.y * scale);
+        }
 
-      // Type "teh" then Space -> autocorrects to "the "
-      await tester.tapAt(keyPos('r1_4')); // t
-      await tester.tapAt(keyPos('r1_2')); // e
-      await tester.tapAt(keyPos('r2_5')); // h
-      await tester.tapAt(keyPos('space'));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.text, 'the ');
+        // Type "teh" then Space -> autocorrects to "the "
+        await tester.tapAt(keyPos('r1_4')); // t
+        await tester.tapAt(keyPos('r1_2')); // e
+        await tester.tapAt(keyPos('r2_5')); // h
+        await tester.tapAt(keyPos('space'));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(controller.text, 'the ');
 
-      // Immediate Backspace undoes autocorrect back to raw "teh"
-      await tester.tapAt(keyPos('backspace'));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.text, 'teh');
+        // Immediate Backspace undoes autocorrect back to raw "teh"
+        await tester.tapAt(keyPos('backspace'));
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(controller.text, 'teh');
 
-      // Backspace swipe-left deletes whole word
-      final bk = await tester.startGesture(keyPos('backspace'));
-      await bk.moveBy(Offset(-46 * scale, 0));
-      await bk.up();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.text, '');
-      expect(bridge.deleteWordCalls, greaterThanOrEqualTo(1));
+        // Backspace swipe-left deletes whole word
+        final bk = await tester.startGesture(keyPos('backspace'));
+        await bk.moveBy(Offset(-46 * scale, 0));
+        await bk.up();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(controller.text, '');
+        expect(bridge.deleteWordCalls, greaterThanOrEqualTo(1));
 
-      // Chorded Shift -> slide to K -> release commits uppercase 'K' and exits Shift
-      final sh = await tester.startGesture(keyPos('shift'));
-      await sh.moveTo(keyPos('r2_7')); // K
-      await sh.up();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tapAt(keyPos('r2_1')); // s (should be lowercase again)
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(controller.text, 'Ks');
-    });
+        // Chorded Shift -> slide to K -> release commits uppercase 'K' and exits Shift
+        final sh = await tester.startGesture(keyPos('shift'));
+        await sh.moveTo(keyPos('r2_7')); // K
+        await sh.up();
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tapAt(keyPos('r2_1')); // s (should be lowercase again)
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(controller.text, 'Ks');
+      },
+    );
 
-    testWidgets('Quick Studio Menu switches MechanismView, opens Clipboard & Emoji categories', (tester) async {
+    testWidgets('Quick Studio Menu opens Clipboard & Emoji categories', (
+      tester,
+    ) async {
       final controller = TextEditingController();
       const prefs = KeyboardPreferences(soundEnabled: false, hapticsLevel: 0);
       final bridge = _TestBridge(controller);
@@ -330,15 +358,14 @@ void main() {
       );
 
       final scale = 396.0 / 1320.0;
-      final kbTopLeft = tester.getTopLeft(find.byType(TypewriterKeyboardWidget));
+      final kbTopLeft = tester.getTopLeft(
+        find.byType(TypewriterKeyboardWidget),
+      );
       // Tap Grid icon top-left (~68, 76)
       await tester.tapAt(kbTopLeft + Offset(68 * scale, 76 * scale));
       await tester.pumpAndSettle();
-      expect(find.text('Mechanism View'), findsOneWidget);
 
-      await tester.tap(find.text('Mechanism View'));
       await tester.pump();
-      expect(find.text('Crystal Glass'), findsOneWidget);
 
       await tester.tap(find.text('Clipboard'));
       await tester.pumpAndSettle();
@@ -349,7 +376,9 @@ void main() {
 
       // Open categorized Emoji drawer
       final emojiDef = kKeyDefs.firstWhere((k) => k.id == 'emoji');
-      await tester.tapAt(kbTopLeft + Offset(emojiDef.x * scale, emojiDef.y * scale));
+      await tester.tapAt(
+        kbTopLeft + Offset(emojiDef.x * scale, emojiDef.y * scale),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Faces'), findsOneWidget);
       expect(find.text('Hearts'), findsOneWidget);
@@ -358,16 +387,18 @@ void main() {
       expect(find.text('❤️'), findsOneWidget);
     });
 
-    testWidgets('Companion app renders streamlined IME setup, test box, and settings', (tester) async {
-      await tester.pumpWidget(const TypewriterCompanionApp());
-      await tester.pump();
-      expect(find.text('Typewriter'), findsOneWidget);
-      expect(find.text('Test System Keyboard'), findsOneWidget);
-      expect(find.text('Crystal'), findsOneWidget);
-      expect(find.text('Blueprint'), findsOneWidget);
-      expect(find.text('Auto-Correct on Space'), findsOneWidget);
-      expect(find.text('3D Deck'), findsNothing);
-      expect(find.text('Demo'), findsNothing);
-    });
+    testWidgets(
+      'Companion app renders streamlined IME setup, test box, and settings',
+      (tester) async {
+        await tester.pumpWidget(const TypewriterCompanionApp());
+        await tester.pump();
+        expect(find.text('Typewriter'), findsOneWidget);
+        expect(find.text('Test System Keyboard'), findsOneWidget);
+        expect(find.text('Slow-Mo'), findsOneWidget);
+        expect(find.text('Auto-Correct on Space'), findsOneWidget);
+        expect(find.text('3D Deck'), findsNothing);
+        expect(find.text('Demo'), findsNothing);
+      },
+    );
   });
 }

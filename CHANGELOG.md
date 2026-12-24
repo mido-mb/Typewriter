@@ -2,6 +2,13 @@
 
 All notable changes to **Typewriter** are documented in this file.
 
+## 1.5.0 - 2026-12-24
+
+- Removed the Crystal X-Ray and Blueprint themes; the Classic keyboard look is now the only view.
+- Much smaller APK: arm64-only build, obfuscated, minified, shrunk resources and a compressed logo.
+- Fixed update installs: one stable signing key (the same key that signed 1.1.0) is now kept encrypted in the repo and reused by every build, and CI fails instead of silently generating a new key. If a phone still refuses the update, uninstall the old copy once, then install; future updates install over the top.
+- Kept: Arabic and English layouts, globe language button, decorative A, instant offline translation, pinned clipboard, light/dark, sounds and haptics. No internet permission.
+
 ## [1.4.0] - 2026-12-24  - Standard QWERTY English layout and exact standard Arabic layout (11/11/10 rows, all 28 letters plus ء ى ة) as proper porcelain lever keys with the same raised metal levers, movement and sounds; ڨ پ چ ڤ گ on long-press. - Bottom bar: 123, comma, emoji, space with language name (English / العربية), full stop, enter. No top toolbar buttons added. - Globe language button and big decorated-A button at the same level, symmetrical; Arabic decorative ornament (shadda crown, superscript-alef flourish, tatweel). - Download: https://github.com/mido-mb/Typewriter/releases/download/v1.4.0/Typewriter-1.4.0.apk  ## [1.0.0] - 2026-11-28
 
 ### Added

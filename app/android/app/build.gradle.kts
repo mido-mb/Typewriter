@@ -38,6 +38,9 @@ android {
                 storePassword = System.getenv("TYPEWRITER_STORE_PASSWORD")
                 keyAlias = System.getenv("TYPEWRITER_KEY_ALIAS") ?: "typewriter"
                 keyPassword = System.getenv("TYPEWRITER_KEY_PASSWORD")
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
             }
         }
     }

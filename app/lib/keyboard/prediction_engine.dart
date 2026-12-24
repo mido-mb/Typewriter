@@ -4,10 +4,7 @@ class PredictionResult {
   final List<String> items; // Always 3 items
   final int highlightIndex; // -1 if none
 
-  const PredictionResult({
-    required this.items,
-    this.highlightIndex = -1,
-  });
+  const PredictionResult({required this.items, this.highlightIndex = -1});
 }
 
 class PredictionEngine {
@@ -16,64 +13,447 @@ class PredictionEngine {
   // Compiled synchronous fallback dictionary so unit tests and first-frame
   // predictions work immediately before rootBundle finishes loading.
   static const List<String> _fallbackWords = [
-    'the', 'be', 'to', 'of', 'and', 'a', 'in', 'that', 'have', 'I',
-    'it', 'for', 'not', 'on', 'with', 'he', 'as', 'you', 'do', 'at',
-    'this', 'but', 'his', 'by', 'from', 'they', 'we', 'say', 'her', 'she',
-    'or', 'an', 'will', 'my', 'one', 'all', 'would', 'there', 'their', 'what',
-    'so', 'up', 'out', 'if', 'about', 'who', 'get', 'which', 'go', 'me',
-    'when', 'make', 'can', 'like', 'time', 'no', 'just', 'him', 'know', 'take',
-    'people', 'into', 'year', 'your', 'good', 'some', 'could', 'them', 'see', 'other',
-    'than', 'then', 'now', 'look', 'only', 'come', 'its', 'over', 'think', 'also',
-    'back', 'after', 'use', 'two', 'how', 'our', 'work', 'first', 'well', 'way',
-    'even', 'new', 'want', 'because', 'any', 'these', 'give', 'day', 'most', 'us',
-    'is', 'are', 'was', 'were', 'been', 'has', 'had', 'did', 'does', 'doing',
-    "I'm", "I've", "I'll", "I'd", "you're", "you've", "you'll", "you'd",
-    "he's", "she's", "it's", "we're", "we've", "we'll", "they're", "they've",
-    "don't", "doesn't", "didn't", "can't", "won't", "couldn't", "wouldn't",
-    "shouldn't", "isn't", "aren't", "wasn't", "weren't", "haven't", "hasn't",
-    "that's", "there's", "here's", "what's", "who's", "where's", "when's", "let's",
-    'type', 'typer', 'types', 'typed', 'typing', 'typical', 'typically',
-    'typewriter', 'typewriters', "typewriter's", 'pocket', 'pockets', 'pocketbook',
-    'police', 'poor', 'bars', 'barstools', 'barstool', 'swim', 'swing', 'swings',
-    'whenever', 'wherever', 'whatever', 'improve', 'improved', 'improving',
-    'kind', 'king', 'kidding', 'kiddingly', 'kids', 'keep', 'key', 'keys',
-    'keyboard', 'keyboards', 'mechanical', 'vintage', 'studio', 'design',
-    'nothing', 'note', 'notes', 'notebook', 'hello', 'hey', 'hi', 'thanks',
-    'thank', 'please', 'sorry', 'great', 'awesome', 'amazing', 'really', 'very',
-    'much', 'more', 'many', 'here', 'where', 'why', 'today', 'tomorrow', 'tonight',
-    'morning', 'afternoon', 'evening', 'night', 'yesterday', 'week', 'month',
-    'love', 'feel', 'feeling', 'happy', 'ready', 'right', 'left', 'down',
-    'sound', 'sounds', 'click', 'clack', 'bell', 'spring', 'steel', 'chrome',
-    'silver', 'metal', 'letter', 'letters', 'word', 'words', 'write', 'writer',
-    'writing', 'written', 'send', 'sent', 'message', 'messages', 'call', 'home',
-    'phone', 'mobile', 'android', 'app', 'apps', 'screen', 'touch', 'fast',
-    'quick', 'slow', 'smooth', 'clean', 'cool', 'nice', 'best', 'better',
-    'thing', 'things', 'something', 'anything', 'everything', 'someone', 'everyone',
-    'always', 'never', 'often', 'sometimes', 'maybe', 'probably', 'actually',
-    'still', 'already', 'again', 'soon', 'later', 'before', 'while', 'during',
-    'since', 'until', 'though', 'although', 'through', 'around', 'between',
-    'should', 'must', 'might', 'need', 'needs', 'needed', 'help', 'helps',
-    'start', 'started', 'stop', 'stopped', 'play', 'playing', 'try', 'trying',
-    'find', 'found', 'tell', 'told', 'ask', 'asked', 'seem', 'seems', 'let',
-    'put', 'mean', 'means', 'leave', 'left', 'turn', 'move', 'live', 'believe',
-    'hold', 'bring', 'happen', 'next', 'last', 'long', 'little', 'own', 'old',
-    'big', 'high', 'different', 'small', 'large', 'early', 'young', 'important',
-    'public', 'bad', 'same', 'able', 'real', 'true', 'sure', 'fine', 'okay',
-    'yes', 'yeah', 'nope', 'wait', 'watch', 'check', 'open', 'close', 'read',
-    'book', 'page', 'line', 'text', 'copy', 'paste', 'delete', 'save', 'done',
-    'world', 'life', 'hand', 'part', 'place', 'case', 'company', 'system',
-    'program', 'question', 'number', 'point', 'fact', 'idea', 'friend', 'friends',
-    'family', 'story', 'name', 'music', 'video', 'photo', 'picture', 'light',
-    'dark', 'color', 'white', 'black', 'red', 'blue', 'green', 'gold',
-    'receive', 'definitely', 'separate', 'occurred', 'because', 'which', 'their',
-    'until', 'friend', 'people', 'believe', 'address', 'calendar', 'tomorrow',
-    'necessary', 'business', 'language', 'keyboard', 'example', 'something',
-    'everything', 'anything', 'interesting', 'welcome', 'working', 'meeting',
+    'the',
+    'be',
+    'to',
+    'of',
+    'and',
+    'a',
+    'in',
+    'that',
+    'have',
+    'I',
+    'it',
+    'for',
+    'not',
+    'on',
+    'with',
+    'he',
+    'as',
+    'you',
+    'do',
+    'at',
+    'this',
+    'but',
+    'his',
+    'by',
+    'from',
+    'they',
+    'we',
+    'say',
+    'her',
+    'she',
+    'or',
+    'an',
+    'will',
+    'my',
+    'one',
+    'all',
+    'would',
+    'there',
+    'their',
+    'what',
+    'so',
+    'up',
+    'out',
+    'if',
+    'about',
+    'who',
+    'get',
+    'which',
+    'go',
+    'me',
+    'when',
+    'make',
+    'can',
+    'like',
+    'time',
+    'no',
+    'just',
+    'him',
+    'know',
+    'take',
+    'people',
+    'into',
+    'year',
+    'your',
+    'good',
+    'some',
+    'could',
+    'them',
+    'see',
+    'other',
+    'than',
+    'then',
+    'now',
+    'look',
+    'only',
+    'come',
+    'its',
+    'over',
+    'think',
+    'also',
+    'back',
+    'after',
+    'use',
+    'two',
+    'how',
+    'our',
+    'work',
+    'first',
+    'well',
+    'way',
+    'even',
+    'new',
+    'want',
+    'because',
+    'any',
+    'these',
+    'give',
+    'day',
+    'most',
+    'us',
+    'is',
+    'are',
+    'was',
+    'were',
+    'been',
+    'has',
+    'had',
+    'did',
+    'does',
+    'doing',
+    "I'm",
+    "I've",
+    "I'll",
+    "I'd",
+    "you're",
+    "you've",
+    "you'll",
+    "you'd",
+    "he's",
+    "she's",
+    "it's",
+    "we're",
+    "we've",
+    "we'll",
+    "they're",
+    "they've",
+    "don't",
+    "doesn't",
+    "didn't",
+    "can't",
+    "won't",
+    "couldn't",
+    "wouldn't",
+    "shouldn't",
+    "isn't",
+    "aren't",
+    "wasn't",
+    "weren't",
+    "haven't",
+    "hasn't",
+    "that's",
+    "there's",
+    "here's",
+    "what's",
+    "who's",
+    "where's",
+    "when's",
+    "let's",
+    'type',
+    'typer',
+    'types',
+    'typed',
+    'typing',
+    'typical',
+    'typically',
+    'typewriter',
+    'typewriters',
+    "typewriter's",
+    'pocket',
+    'pockets',
+    'pocketbook',
+    'police',
+    'poor',
+    'bars',
+    'barstools',
+    'barstool',
+    'swim',
+    'swing',
+    'swings',
+    'whenever',
+    'wherever',
+    'whatever',
+    'improve',
+    'improved',
+    'improving',
+    'kind',
+    'king',
+    'kidding',
+    'kiddingly',
+    'kids',
+    'keep',
+    'key',
+    'keys',
+    'keyboard',
+    'keyboards',
+    'mechanical',
+    'vintage',
+    'studio',
+    'design',
+    'nothing',
+    'note',
+    'notes',
+    'notebook',
+    'hello',
+    'hey',
+    'hi',
+    'thanks',
+    'thank',
+    'please',
+    'sorry',
+    'great',
+    'awesome',
+    'amazing',
+    'really',
+    'very',
+    'much',
+    'more',
+    'many',
+    'here',
+    'where',
+    'why',
+    'today',
+    'tomorrow',
+    'tonight',
+    'morning',
+    'afternoon',
+    'evening',
+    'night',
+    'yesterday',
+    'week',
+    'month',
+    'love',
+    'feel',
+    'feeling',
+    'happy',
+    'ready',
+    'right',
+    'left',
+    'down',
+    'sound',
+    'sounds',
+    'click',
+    'clack',
+    'bell',
+    'spring',
+    'steel',
+    'chrome',
+    'silver',
+    'metal',
+    'letter',
+    'letters',
+    'word',
+    'words',
+    'write',
+    'writer',
+    'writing',
+    'written',
+    'send',
+    'sent',
+    'message',
+    'messages',
+    'call',
+    'home',
+    'phone',
+    'mobile',
+    'android',
+    'app',
+    'apps',
+    'screen',
+    'touch',
+    'fast',
+    'quick',
+    'slow',
+    'smooth',
+    'clean',
+    'cool',
+    'nice',
+    'best',
+    'better',
+    'thing',
+    'things',
+    'something',
+    'anything',
+    'everything',
+    'someone',
+    'everyone',
+    'always',
+    'never',
+    'often',
+    'sometimes',
+    'maybe',
+    'probably',
+    'actually',
+    'still',
+    'already',
+    'again',
+    'soon',
+    'later',
+    'before',
+    'while',
+    'during',
+    'since',
+    'until',
+    'though',
+    'although',
+    'through',
+    'around',
+    'between',
+    'should',
+    'must',
+    'might',
+    'need',
+    'needs',
+    'needed',
+    'help',
+    'helps',
+    'start',
+    'started',
+    'stop',
+    'stopped',
+    'play',
+    'playing',
+    'try',
+    'trying',
+    'find',
+    'found',
+    'tell',
+    'told',
+    'ask',
+    'asked',
+    'seem',
+    'seems',
+    'let',
+    'put',
+    'mean',
+    'means',
+    'leave',
+    'left',
+    'turn',
+    'move',
+    'live',
+    'believe',
+    'hold',
+    'bring',
+    'happen',
+    'next',
+    'last',
+    'long',
+    'little',
+    'own',
+    'old',
+    'big',
+    'high',
+    'different',
+    'small',
+    'large',
+    'early',
+    'young',
+    'important',
+    'public',
+    'bad',
+    'same',
+    'able',
+    'real',
+    'true',
+    'sure',
+    'fine',
+    'okay',
+    'yes',
+    'yeah',
+    'nope',
+    'wait',
+    'watch',
+    'check',
+    'open',
+    'close',
+    'read',
+    'book',
+    'page',
+    'line',
+    'text',
+    'copy',
+    'paste',
+    'delete',
+    'save',
+    'done',
+    'world',
+    'life',
+    'hand',
+    'part',
+    'place',
+    'case',
+    'company',
+    'system',
+    'program',
+    'question',
+    'number',
+    'point',
+    'fact',
+    'idea',
+    'friend',
+    'friends',
+    'family',
+    'story',
+    'name',
+    'music',
+    'video',
+    'photo',
+    'picture',
+    'light',
+    'dark',
+    'color',
+    'white',
+    'black',
+    'red',
+    'blue',
+    'green',
+    'gold',
+    'receive',
+    'definitely',
+    'separate',
+    'occurred',
+    'because',
+    'which',
+    'their',
+    'until',
+    'friend',
+    'people',
+    'believe',
+    'address',
+    'calendar',
+    'tomorrow',
+    'necessary',
+    'business',
+    'language',
+    'keyboard',
+    'example',
+    'something',
+    'everything',
+    'anything',
+    'interesting',
+    'welcome',
+    'working',
+    'meeting',
   ];
 
   static final RegExp _trailingWordRegex = RegExp(r"([A-Za-z'’]+)$");
   static final RegExp _prevWordRegex = RegExp(r"([A-Za-z'’]+)\s+$");
-  static final RegExp _validTokenRegex = RegExp(r"^[A-Za-z](?:[A-Za-z']*[A-Za-z])?$");
+  static final RegExp _validTokenRegex = RegExp(
+    r"^[A-Za-z](?:[A-Za-z']*[A-Za-z])?$",
+  );
   static final RegExp _alphaOnlyChunkRegex = RegExp(r"^[A-Za-z'’]+$");
 
   static const Map<String, String> _typoShortcuts = {
@@ -467,7 +847,10 @@ class PredictionEngine {
     return _wordSet.containsKey(low) || _learnedCounts.containsKey(low);
   }
 
-  static PredictionResult predict(String textBeforeCursor, {bool enabled = true}) {
+  static PredictionResult predict(
+    String textBeforeCursor, {
+    bool enabled = true,
+  }) {
     _ensureInitialized();
     if (!enabled) {
       return const PredictionResult(items: ['', '', ''], highlightIndex: -1);
@@ -486,7 +869,10 @@ class PredictionEngine {
           );
         }
       }
-      return const PredictionResult(items: ['I’m', 'I', 'The'], highlightIndex: -1);
+      return const PredictionResult(
+        items: ['I’m', 'I', 'The'],
+        highlightIndex: -1,
+      );
     }
 
     final cur = match.group(1)!;
@@ -497,9 +883,14 @@ class PredictionEngine {
       case 't':
         return PredictionResult(items: ['“$cur”', 'the', 'they']);
       case 'typewr':
-        return PredictionResult(items: ['“$cur”', 'typer', 'typewriter'], highlightIndex: 1);
+        return PredictionResult(
+          items: ['“$cur”', 'typer', 'typewriter'],
+          highlightIndex: 1,
+        );
       case 'typewriter':
-        return PredictionResult(items: ['“$cur”', 'typewriters', 'typewriter’s']);
+        return PredictionResult(
+          items: ['“$cur”', 'typewriters', 'typewriter’s'],
+        );
       case 'po':
         return PredictionResult(items: ['“$cur”', 'police', 'poor']);
       case 'pocket':
@@ -507,13 +898,25 @@ class PredictionEngine {
       case 'bars':
         return PredictionResult(items: ['“$cur”', 'barstools', 'barstool']);
       case 'swi':
-        return PredictionResult(items: ['“$cur”', 'swim', 'swing'], highlightIndex: 1);
+        return PredictionResult(
+          items: ['“$cur”', 'swim', 'swing'],
+          highlightIndex: 1,
+        );
       case 'typ':
-        return PredictionResult(items: ['“$cur”', 'type', 'typical'], highlightIndex: 1);
+        return PredictionResult(
+          items: ['“$cur”', 'type', 'typical'],
+          highlightIndex: 1,
+        );
       case 'i':
-        return PredictionResult(items: ['“$cur”', 'I', 'I’m'], highlightIndex: 1);
+        return PredictionResult(
+          items: ['“$cur”', 'I', 'I’m'],
+          highlightIndex: 1,
+        );
       case 'im':
-        return PredictionResult(items: ['“$cur”', 'I’m', 'Improve'], highlightIndex: 1);
+        return PredictionResult(
+          items: ['“$cur”', 'I’m', 'Improve'],
+          highlightIndex: 1,
+        );
       case 'ki':
         return PredictionResult(items: ['“$cur”', 'kind', 'king']);
       case 'kidding':
@@ -521,16 +924,23 @@ class PredictionEngine {
     }
 
     final startsUpper =
-        cur.isNotEmpty && cur[0] == cur[0].toUpperCase() && cur[0] != cur[0].toLowerCase();
+        cur.isNotEmpty &&
+        cur[0] == cur[0].toUpperCase() &&
+        cur[0] != cur[0].toLowerCase();
     final prefixMatches = <String>[];
     final seenLower = <String>{low};
 
     // 1. Learned user words matching prefix (highest priority, sorted by count desc).
     if (_learnedCounts.isNotEmpty) {
-      final learnedCandidates = _learnedCanonical.entries
-          .where((e) => e.key.startsWith(low) && e.key != low)
-          .toList()
-        ..sort((a, b) => (_learnedCounts[b.key] ?? 0).compareTo(_learnedCounts[a.key] ?? 0));
+      final learnedCandidates =
+          _learnedCanonical.entries
+              .where((e) => e.key.startsWith(low) && e.key != low)
+              .toList()
+            ..sort(
+              (a, b) => (_learnedCounts[b.key] ?? 0).compareTo(
+                _learnedCounts[a.key] ?? 0,
+              ),
+            );
       for (final entry in learnedCandidates) {
         if (seenLower.add(entry.key)) {
           prefixMatches.add(_formatCase(entry.value, startsUpper));
@@ -577,10 +987,7 @@ class PredictionEngine {
     final s2 = prefixMatches.length > 1 ? prefixMatches[1] : '';
     final hl = (prefixMatches.isNotEmpty && cur.length >= 2) ? 1 : -1;
 
-    return PredictionResult(
-      items: ['“$cur”', s1, s2],
-      highlightIndex: hl,
-    );
+    return PredictionResult(items: ['“$cur”', s1, s2], highlightIndex: hl);
   }
 
   /// Returns a confident single autocorrect replacement for the trailing word
@@ -598,9 +1005,14 @@ class PredictionEngine {
 
     final low = chunk.toLowerCase().replaceAll('’', "'");
     final startsUpper =
-        chunk.isNotEmpty && chunk[0] == chunk[0].toUpperCase() && chunk[0] != chunk[0].toLowerCase();
+        chunk.isNotEmpty &&
+        chunk[0] == chunk[0].toUpperCase() &&
+        chunk[0] != chunk[0].toLowerCase();
     final isShortAllCaps =
-        chunk.length >= 2 && chunk.length <= 5 && chunk == chunk.toUpperCase() && chunk != chunk.toLowerCase();
+        chunk.length >= 2 &&
+        chunk.length <= 5 &&
+        chunk == chunk.toUpperCase() &&
+        chunk != chunk.toLowerCase();
 
     // 1. Exact known typo / non-word apostrophe contraction shortcut.
     final shortcut = _typoShortcuts[low];
@@ -611,14 +1023,19 @@ class PredictionEngine {
 
     // 2. Skip short tokens, acronyms, or already valid dictionary / learned words.
     if (low.length < 3 || isShortAllCaps) return null;
-    if (_wordSet.containsKey(low) || _learnedCounts.containsKey(low)) return null;
+    if (_wordSet.containsKey(low) || _learnedCounts.containsKey(low))
+      return null;
 
     // 3. Find strongest frequency-weighted Levenshtein-1 or adjacent-QWERTY-transposition match.
     String? bestWord;
     int bestScore = 1 << 30;
     final maxRankForLength = low.length == 3 ? 1600 : _words.length;
 
-    for (int rank = 0; rank < _words.length && rank < maxRankForLength; rank++) {
+    for (
+      int rank = 0;
+      rank < _words.length && rank < maxRankForLength;
+      rank++
+    ) {
       final w = _words[rank];
       final wl = w.toLowerCase();
       if ((wl.length - low.length).abs() > 1) continue;
@@ -630,7 +1047,10 @@ class PredictionEngine {
         bonus = 350;
       } else if (low.length >= 4 && _levenshtein1(low, wl)) {
         bonus = 0;
-      } else if (low.length == 3 && wl.length == 3 && _levenshtein1(low, wl) && rank < 400) {
+      } else if (low.length == 3 &&
+          wl.length == 3 &&
+          _levenshtein1(low, wl) &&
+          rank < 400) {
         bonus = 0;
       } else {
         continue;

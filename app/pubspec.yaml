@@ -4,7 +4,7 @@ homepage: https://typewriter-beta.vercel.app/
 repository: https://github.com/The-habib/Typewriter
 issue_tracker: https://github.com/The-habib/Typewriter/issues
 publish_to: 'none'
-version: 1.4.0+5
+version: 1.5.0+6
 
 environment:
   sdk: ^3.14.0
@@ -23,7 +23,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/typewriter_logo.png
+    - assets/images/typewriter_logo.webp
     - assets/dict/en_common.txt
   fonts:
     - family: Arvo

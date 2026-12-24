@@ -1,16 +1,16 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
+
 import 'keyboard_geometry.dart';
 
 /// Pre-baked photorealistic 3D studio sprites for 60/120 FPS rendering.
 class BakedKeySprite {
-  final ui.Image restImage;             // Multi-layered studio shadow + 3D barrel + satin chrome cup + porcelain face + legend
-  final ui.Image topImage;              // Rest bezel + face + legend (for smooth plunge blending)
-  final ui.Image pressedTopImage;       // Shadowed gunmetal bezel + darkened keybed-well face + legend
-  final ui.Image crystalRestImage;      // 24% frosted crystal glass insert + liquid-chrome rim + sharp legend
-  final ui.Image crystalTopImage;       // Top-only crystal rest sprite (for smooth plunge blending)
-  final ui.Image crystalPressedTopImage;// Top-only crystal pressed sprite
+  final ui.Image restImage; // Multi-layered studio shadow + 3D barrel + satin chrome cup + porcelain face + legend
+  final ui.Image
+  topImage; // Rest bezel + face + legend (for smooth plunge blending)
+  final ui.Image pressedTopImage; // Shadowed gunmetal bezel + darkened keybed-well face + legend
   final Rect restBounds;
   final Rect topBounds;
 
@@ -18,9 +18,6 @@ class BakedKeySprite {
     required this.restImage,
     required this.topImage,
     required this.pressedTopImage,
-    required this.crystalRestImage,
-    required this.crystalTopImage,
-    required this.crystalPressedTopImage,
     required this.restBounds,
     required this.topBounds,
   });
@@ -29,9 +26,6 @@ class BakedKeySprite {
     restImage.dispose();
     topImage.dispose();
     pressedTopImage.dispose();
-    crystalRestImage.dispose();
-    crystalTopImage.dispose();
-    crystalPressedTopImage.dispose();
   }
 }
 
@@ -41,7 +35,6 @@ class KeyboardBakeCache {
   Size _bakedSize = Size.zero;
 
   ui.Image? deckImage;
-  ui.Image? blueprintDeckImage;
   ui.Image? barImage;
   Rect barBounds = Rect.zero;
   ui.Image? barShortImage;
@@ -57,7 +50,7 @@ class KeyboardBakeCache {
   ui.Image? stabilizerShortArmImage;
   Rect stabilizerShortArmBounds = Rect.zero;
 
-  // Blueprint chassis hardware sprites (Round 10+)
+  // Classic chassis hardware sprites (Round 10+)
   ui.Image? gimbalTopBottomImage;
   Rect gimbalTopBottomBounds = Rect.zero;
   ui.Image? gimbalWideWrapImage;
@@ -70,10 +63,6 @@ class KeyboardBakeCache {
   Rect sliderBlockBounds = Rect.zero;
   ui.Image? returnCradleImage;
   Rect returnCradleBounds = Rect.zero;
-  ui.Image? spaceEarLeftImage;
-  Rect spaceEarLeftBounds = Rect.zero;
-  ui.Image? spaceEarRightImage;
-  Rect spaceEarRightBounds = Rect.zero;
 
   ui.Image? roundShadowImage;
   Rect roundShadowBounds = Rect.zero;
@@ -108,7 +97,8 @@ class KeyboardBakeCache {
     required String actionLabel,
   }) {
     final effDpr = dpr.clamp(1.0, 3.0);
-    final sizeChanged = _bakedSize != size || (_bakedDpr - effDpr).abs() >= 0.01;
+    final sizeChanged =
+        _bakedSize != size || (_bakedDpr - effDpr).abs() >= 0.01;
     if (sizeChanged || deckImage == null) {
       _disposeAll();
       _bakedSize = size;
@@ -137,7 +127,13 @@ class KeyboardBakeCache {
     if (_cachedShiftActive != shiftActive || _cachedCapsLock != capsLock) {
       final shiftDef = kKeyDefs.firstWhere((k) => k.id == 'shift');
       _keySprites['shift']?.dispose();
-      _keySprites['shift'] = _bakeSingleKey(shiftDef, layer, shifted, capsLock, actionLabel);
+      _keySprites['shift'] = _bakeSingleKey(
+        shiftDef,
+        layer,
+        shifted,
+        capsLock,
+        actionLabel,
+      );
       _cachedShiftActive = shiftActive;
       _cachedCapsLock = capsLock;
     }
@@ -145,7 +141,13 @@ class KeyboardBakeCache {
     if (_cachedActionLabel != actionLabel) {
       final retDef = kKeyDefs.firstWhere((k) => k.id == 'return');
       _keySprites['return']?.dispose();
-      _keySprites['return'] = _bakeSingleKey(retDef, layer, shifted, capsLock, actionLabel);
+      _keySprites['return'] = _bakeSingleKey(
+        retDef,
+        layer,
+        shifted,
+        capsLock,
+        actionLabel,
+      );
       _cachedActionLabel = actionLabel;
     }
   }
@@ -173,7 +175,10 @@ class KeyboardBakeCache {
     final sy = pxH / _h;
 
     final recorder = ui.PictureRecorder();
-    final c = Canvas(recorder, Rect.fromLTWH(0, 0, pxW.toDouble(), pxH.toDouble()));
+    final c = Canvas(
+      recorder,
+      Rect.fromLTWH(0, 0, pxW.toDouble(), pxH.toDouble()),
+    );
     c.scale(sx, sy);
 
     c.clipRRect(
@@ -204,11 +209,7 @@ class KeyboardBakeCache {
       ..shader = ui.Gradient.radial(
         const Offset(_w * 0.5, _h * 0.40),
         _w * 0.62,
-        const [
-          Color(0x14FFFFFF),
-          Color(0x06FFFFFF),
-          Color(0x00FFFFFF),
-        ],
+        const [Color(0x14FFFFFF), Color(0x06FFFFFF), Color(0x00FFFFFF)],
         const [0.0, 0.52, 1.0],
       );
     c.drawRect(const Rect.fromLTWH(0, 0, _w, _h), softboxPaint);
@@ -217,7 +218,10 @@ class KeyboardBakeCache {
     // so y=0..240 around the 17 CNC slots & prediction bar stays clean studio silver-alabaster
     _drawBlurShadow(
       c,
-      RRect.fromRectAndRadius(const Rect.fromLTWH(110, 300, _w - 220, 470), const Radius.circular(96)),
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(110, 300, _w - 220, 470),
+        const Radius.circular(96),
+      ),
       0,
       0,
       90.0,
@@ -225,7 +229,10 @@ class KeyboardBakeCache {
     );
     _drawBlurShadow(
       c,
-      RRect.fromRectAndRadius(const Rect.fromLTWH(170, 345, _w - 340, 380), const Radius.circular(80)),
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(170, 345, _w - 340, 380),
+        const Radius.circular(80),
+      ),
       0,
       0,
       70.0,
@@ -243,7 +250,10 @@ class KeyboardBakeCache {
     // Deep Spacebar undercarriage shadow well
     _drawBlurShadow(
       c,
-      RRect.fromRectAndRadius(const Rect.fromLTWH(340, 770, 640, 96), const Radius.circular(48)),
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(340, 770, 640, 96),
+        const Radius.circular(48),
+      ),
       0,
       10.0,
       36.0,
@@ -269,32 +279,6 @@ class KeyboardBakeCache {
     deckImage = pic.toImageSync(pxW, pxH);
     pic.dispose();
 
-    // 4b. Bake clean studio alabaster deck for Blueprint cutaway mode (ONLY top 17 CNC slots, zero keybed shadows)
-    final bpRecorder = ui.PictureRecorder();
-    final bpc = Canvas(bpRecorder, Rect.fromLTWH(0, 0, pxW.toDouble(), pxH.toDouble()));
-    bpc.scale(sx, sy);
-    bpc.clipRRect(
-      RRect.fromRectAndCorners(
-        const Rect.fromLTWH(0, 0, _w, _h),
-        topLeft: const Radius.circular(60),
-        topRight: const Radius.circular(60),
-      ),
-    );
-    bpc.drawRect(
-      const Rect.fromLTWH(0, 0, _w, _h),
-      Paint()
-        ..shader = ui.Gradient.linear(
-          const Offset(0, 0),
-          const Offset(0, _h),
-          const [Color(0xFFF4F5F8), Color(0xFFF0F1F5), Color(0xFFEAEBF0)],
-          const [0.0, 0.55, 1.0],
-        ),
-    );
-    _drawSlotsAndTopBevel(bpc, slotCastAlpha: 0x26);
-    final bpPic = bpRecorder.endRecording();
-    blueprintDeckImage = bpPic.toImageSync(pxW, pxH);
-    bpPic.dispose();
-
     // 5. Bake stamped dark-gunmetal steel typebars terminating cleanly behind Row 4
     barBounds = const Rect.fromLTWH(-24, -14, 58, 635);
     barImage = _bakeSteelBar(584.0, barBounds);
@@ -311,25 +295,54 @@ class KeyboardBakeCache {
     stabilizerArmBounds = const Rect.fromLTWH(-28, -14, 64, 144);
     stabilizerArmImage = _bakeStabilizerArmSprite(76.0, stabilizerArmBounds);
     stabilizerShortArmBounds = const Rect.fromLTWH(-28, -14, 64, 132);
-    stabilizerShortArmImage = _bakeStabilizerArmSprite(64.0, stabilizerShortArmBounds);
+    stabilizerShortArmImage = _bakeStabilizerArmSprite(
+      64.0,
+      stabilizerShortArmBounds,
+    );
 
-    // 7. Bake Blueprint undercarriage chassis sub-assemblies (Round 10)
-    gimbalTopBottomBounds = Rect.fromCenter(center: Offset.zero, width: 120, height: 120);
-    gimbalTopBottomImage = _bakeGimbalRingSprite(gimbalTopBottomBounds, wideWrap: false);
-    gimbalWideWrapBounds = Rect.fromCenter(center: Offset.zero, width: 120, height: 120);
-    gimbalWideWrapImage = _bakeGimbalRingSprite(gimbalWideWrapBounds, wideWrap: true);
-    plungerAnvilBounds = Rect.fromCenter(center: const Offset(0, 14), width: 76, height: 112);
+    // 7. Bake Classic undercarriage chassis sub-assemblies (Round 10)
+    gimbalTopBottomBounds = Rect.fromCenter(
+      center: Offset.zero,
+      width: 120,
+      height: 120,
+    );
+    gimbalTopBottomImage = _bakeGimbalRingSprite(
+      gimbalTopBottomBounds,
+      wideWrap: false,
+    );
+    gimbalWideWrapBounds = Rect.fromCenter(
+      center: Offset.zero,
+      width: 120,
+      height: 120,
+    );
+    gimbalWideWrapImage = _bakeGimbalRingSprite(
+      gimbalWideWrapBounds,
+      wideWrap: true,
+    );
+    plungerAnvilBounds = Rect.fromCenter(
+      center: const Offset(0, 14),
+      width: 76,
+      height: 112,
+    );
     plungerAnvilImage = _bakePlungerAnvilSprite(plungerAnvilBounds);
-    clevisAxleBounds = Rect.fromCenter(center: Offset.zero, width: 64, height: 50);
+    clevisAxleBounds = Rect.fromCenter(
+      center: Offset.zero,
+      width: 64,
+      height: 50,
+    );
     clevisAxleImage = _bakeClevisAxleSprite(clevisAxleBounds);
-    sliderBlockBounds = Rect.fromCenter(center: Offset.zero, width: 76, height: 88);
+    sliderBlockBounds = Rect.fromCenter(
+      center: Offset.zero,
+      width: 76,
+      height: 88,
+    );
     sliderBlockImage = _bakeSliderBlockSprite(sliderBlockBounds);
-    returnCradleBounds = Rect.fromCenter(center: Offset.zero, width: 312, height: 164);
+    returnCradleBounds = Rect.fromCenter(
+      center: Offset.zero,
+      width: 312,
+      height: 164,
+    );
     returnCradleImage = _bakeReturnCradleSprite(returnCradleBounds);
-    spaceEarLeftBounds = const Rect.fromLTWH(-36, -64, 164, 184);
-    spaceEarLeftImage = _bakeSpaceEarSprite(spaceEarLeftBounds, isRight: false);
-    spaceEarRightBounds = const Rect.fromLTWH(-128, -64, 164, 184);
-    spaceEarRightImage = _bakeSpaceEarSprite(spaceEarRightBounds, isRight: true);
   }
 
   void _drawSlotsAndTopBevel(Canvas c, {required int slotCastAlpha}) {
@@ -348,7 +361,14 @@ class KeyboardBakeCache {
       );
 
       // Soft diagonal dark cast shadow falling onto the bright deck to the bottom-left of every slot
-      _drawBlurShadow(c, slotRRect, -6.5, 10.5, 13.0, Color.fromARGB(slotCastAlpha, 0x12, 0x15, 0x1B));
+      _drawBlurShadow(
+        c,
+        slotRRect,
+        -6.5,
+        10.5,
+        13.0,
+        Color.fromARGB(slotCastAlpha, 0x12, 0x15, 0x1B),
+      );
       // Machined outer bevel shadow (top-left) and crisp deck catchlight (bottom-right)
       _drawBlurShadow(c, slotRRect, -1.2, -1.6, 3.2, const Color(0x48383C46));
       _drawBlurShadow(c, slotRRect, 1.5, 1.8, 2.6, const Color(0xB8F8F9FC));
@@ -418,21 +438,35 @@ class KeyboardBakeCache {
 
     const h = 24.0;
     // Outer primary cylindrical barrel + inner clevis fork tang
-    final outerLobe = RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 11.2, h), const Radius.circular(5.4));
-    final innerLobe = RRect.fromRectAndRadius(const Rect.fromLTWH(12.2, 1.5, 6.8, h - 3.0), const Radius.circular(3.4));
+    final outerLobe = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(0, 0, 11.2, h),
+      const Radius.circular(5.4),
+    );
+    final innerLobe = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(12.2, 1.5, 6.8, h - 3.0),
+      const Radius.circular(3.4),
+    );
     _drawBlurShadow(c, outerLobe, 3.0, 6.5, 10.5, const Color(0x4E16181D));
 
     final innerG = ui.Gradient.linear(
       const Offset(12.2, 0),
       const Offset(19.0, 0),
-      const [Color(0xFF2B2E34), Color(0xFF8A8E98), Color(0xFF565A62), Color(0xFF23262B)],
+      const [
+        Color(0xFF2B2E34),
+        Color(0xFF8A8E98),
+        Color(0xFF565A62),
+        Color(0xFF23262B),
+      ],
       const [0.0, 0.36, 0.72, 1.0],
     );
     c.drawRRect(innerLobe, Paint()..shader = innerG);
 
     // Dark vertical clevis pin seam between the two lobes
     c.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(10.0, 1.2, 2.8, h - 2.4), const Radius.circular(1.4)),
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(10.0, 1.2, 2.8, h - 2.4),
+        const Radius.circular(1.4),
+      ),
       Paint()..color = const Color(0xCC181A20),
     );
 
@@ -531,7 +565,10 @@ class KeyboardBakeCache {
       final rx = f.$1;
       final fh = f.$2;
       final isCenter = f.$3;
-      final rr = RRect.fromRectAndRadius(Rect.fromLTWH(rx, 1, 13.0, fh), const Radius.circular(5.5));
+      final rr = RRect.fromRectAndRadius(
+        Rect.fromLTWH(rx, 1, 13.0, fh),
+        const Radius.circular(5.5),
+      );
       _drawBlurShadow(c, rr, 1.5, 3.0, 4.5, const Color(0x48101216));
       final rodG = ui.Gradient.linear(
         Offset(rx, 0),
@@ -621,7 +658,7 @@ class KeyboardBakeCache {
     return img;
   }
 
-  /// Bead-blasted satin CNC gunmetal steel shader matching cutaway blueprint photo
+  /// Bead-blasted satin CNC gunmetal steel shader matching cutaway classic photo
   static ui.Shader _gunmetalLinearShader(Offset a, Offset b) {
     return ui.Gradient.linear(
       a,
@@ -661,38 +698,56 @@ class KeyboardBakeCache {
   ui.Image _bakeStabilizerArmSprite(double armH, Rect bounds) {
     return _renderSprite(bounds, (c) {
       final outerPath = Path()
-        ..addRRect(RRect.fromRectAndCorners(
-          Rect.fromLTWH(-7.4, -4.0, 14.8, armH + 4.0),
-          bottomLeft: const Radius.circular(7.4),
-          bottomRight: const Radius.circular(7.4),
-        ));
+        ..addRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromLTWH(-7.4, -4.0, 14.8, armH + 4.0),
+            bottomLeft: const Radius.circular(7.4),
+            bottomRight: const Radius.circular(7.4),
+          ),
+        );
       final innerCutout = Path()
-        ..addRRect(RRect.fromRectAndCorners(
-          Rect.fromLTWH(-2.1, armH - 22.0, 4.2, 15.5),
-          topLeft: const Radius.circular(2.1),
-          topRight: const Radius.circular(2.1),
-          bottomLeft: const Radius.circular(2.1),
-          bottomRight: const Radius.circular(2.1),
-        ));
+        ..addRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromLTWH(-2.1, armH - 22.0, 4.2, 15.5),
+            topLeft: const Radius.circular(2.1),
+            topRight: const Radius.circular(2.1),
+            bottomLeft: const Radius.circular(2.1),
+            bottomRight: const Radius.circular(2.1),
+          ),
+        );
       final upperSlot = Path()
-        ..addRRect(RRect.fromRectAndRadius(
-          Rect.fromLTWH(-1.6, -4.0, 3.2, math.max(12.0, armH - 28.0)),
-          const Radius.circular(1.6),
-        ));
-      final combinedCutout = Path.combine(PathOperation.union, innerCutout, upperSlot);
-      final footPath = Path.combine(PathOperation.difference, outerPath, combinedCutout);
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(-1.6, -4.0, 3.2, math.max(12.0, armH - 28.0)),
+            const Radius.circular(1.6),
+          ),
+        );
+      final combinedCutout = Path.combine(
+        PathOperation.union,
+        innerCutout,
+        upperSlot,
+      );
+      final footPath = Path.combine(
+        PathOperation.difference,
+        outerPath,
+        combinedCutout,
+      );
 
       _drawPathBlurShadow(c, footPath, 3.6, 12.0, 9.5, const Color(0x4C12151B));
       _drawPathBlurShadow(c, footPath, 1.3, 4.5, 3.2, const Color(0x460E1015));
 
       // Recessed dark steel eyelet interior
-      c.drawPath(
-        upperSlot,
-        Paint()..color = const Color(0x99262A32),
-      );
+      c.drawPath(upperSlot, Paint()..color = const Color(0x99262A32));
 
       // Dark gunmetal brushed steel bevel body
-      c.drawPath(footPath, Paint()..shader = _gunmetalLinearShader(const Offset(-7.4, 0), const Offset(7.4, 0)));
+      c.drawPath(
+        footPath,
+        Paint()
+          ..shader = _gunmetalLinearShader(
+            const Offset(-7.4, 0),
+            const Offset(7.4, 0),
+          ),
+      );
 
       // Crisp chamfered inner rim around eyelet & outer edge highlight
       c.save();
@@ -729,7 +784,11 @@ class KeyboardBakeCache {
 
       c.drawRRect(
         shaftRRect,
-        Paint()..shader = _gunmetalLinearShader(const Offset(barLeft, 0), const Offset(barLeft + barW, 0)),
+        Paint()
+          ..shader = _gunmetalLinearShader(
+            const Offset(barLeft, 0),
+            const Offset(barLeft + barW, 0),
+          ),
       );
 
       // Chamfered flat CNC bevel edges framing satin center face
@@ -760,7 +819,10 @@ class KeyboardBakeCache {
 
       _drawBlurShadow(
         c,
-        RRect.fromRectAndRadius(const Rect.fromLTWH(barLeft, 0.5, barW, 22.0), const Radius.circular(5.5)),
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(barLeft, 0.5, barW, 22.0),
+          const Radius.circular(5.5),
+        ),
         -3.5,
         6.5,
         7.5,
@@ -769,7 +831,11 @@ class KeyboardBakeCache {
 
       c.drawPath(
         archPath,
-        Paint()..shader = _gunmetalLinearShader(const Offset(barLeft, 0.0), const Offset(barLeft + barW, 16.0)),
+        Paint()
+          ..shader = _gunmetalLinearShader(
+            const Offset(barLeft, 0.0),
+            const Offset(barLeft + barW, 16.0),
+          ),
       );
 
       // Subtle top-to-bottom curvature shading along the bend without any harsh bright specular dot
@@ -781,7 +847,12 @@ class KeyboardBakeCache {
           ..shader = ui.Gradient.linear(
             const Offset(0, 0.0),
             const Offset(0, 24.0),
-            const [Color(0x5522252C), Color(0x38969CA8), Color(0x0014161B), Color(0x2E14161B)],
+            const [
+              Color(0x5522252C),
+              Color(0x38969CA8),
+              Color(0x0014161B),
+              Color(0x2E14161B),
+            ],
             const [0.0, 0.28, 0.65, 1.0],
           ),
       );
@@ -858,7 +929,12 @@ class KeyboardBakeCache {
           ..shader = ui.Gradient.linear(
             const Offset(-r, 0),
             const Offset(r, 0),
-            const [Color(0x558E94A0), Color(0x88C8CDD8), Color(0x55969CA8), Color(0x44686D78)],
+            const [
+              Color(0x558E94A0),
+              Color(0x88C8CDD8),
+              Color(0x55969CA8),
+              Color(0x44686D78),
+            ],
             const [0.0, 0.35, 0.70, 1.0],
           ),
       );
@@ -884,7 +960,12 @@ class KeyboardBakeCache {
           ..shader = ui.Gradient.linear(
             const Offset(-discR, -discR),
             const Offset(discR, discR),
-            const [Color(0xFF969CA8), Color(0xFF555A65), Color(0xFF262A32), Color(0xFF14161B)],
+            const [
+              Color(0xFF969CA8),
+              Color(0xFF555A65),
+              Color(0xFF262A32),
+              Color(0xFF14161B),
+            ],
             const [0.0, 0.35, 0.74, 1.0],
           ),
       );
@@ -895,7 +976,12 @@ class KeyboardBakeCache {
           ..shader = ui.Gradient.linear(
             const Offset(-discR, -discR),
             const Offset(discR, discR),
-            const [Color(0xFF7B808C), Color(0xFF5B606B), Color(0xFF3E424B), Color(0xFF2B2F37)],
+            const [
+              Color(0xFF7B808C),
+              Color(0xFF5B606B),
+              Color(0xFF3E424B),
+              Color(0xFF2B2F37),
+            ],
             const [0.0, 0.36, 0.72, 1.0],
           ),
       );
@@ -908,7 +994,11 @@ class KeyboardBakeCache {
       _drawBlurShadow(c, tongueRRect, 2.2, 4.5, 5.5, const Color(0x4412151B));
       c.drawRRect(
         tongueRRect,
-        Paint()..shader = _gunmetalLinearShader(const Offset(-5.2, 0), const Offset(5.2, 0)),
+        Paint()
+          ..shader = _gunmetalLinearShader(
+            const Offset(-5.2, 0),
+            const Offset(5.2, 0),
+          ),
       );
       c.drawLine(
         const Offset(-2.0, -7.0),
@@ -1073,34 +1163,64 @@ class KeyboardBakeCache {
       const rh = 116.0;
       const tube = 10.5;
       final outerOval = Path()
-        ..addRRect(RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: rw, height: rh),
-          const Radius.circular(rh / 2),
-        ));
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset.zero, width: rw, height: rh),
+            const Radius.circular(rh / 2),
+          ),
+        );
       final innerHole = Path()
-        ..addRRect(RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: rw - tube * 2, height: rh - tube * 2),
-          const Radius.circular((rh - tube * 2) / 2),
-        ));
-      final ringPath = Path.combine(PathOperation.difference, outerOval, innerHole);
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: rw - tube * 2,
+              height: rh - tube * 2,
+            ),
+            const Radius.circular((rh - tube * 2) / 2),
+          ),
+        );
+      final ringPath = Path.combine(
+        PathOperation.difference,
+        outerOval,
+        innerHole,
+      );
 
       // Central T-anvil bridge block joining upper cavity and bottom rail
       final tBridge = Path()
-        ..addRRect(RRect.fromRectAndCorners(
-          const Rect.fromLTWH(-38.0, -34.0, 76.0, 44.0),
-          topLeft: const Radius.circular(4.0),
-          topRight: const Radius.circular(4.0),
-          bottomLeft: const Radius.circular(6.0),
-          bottomRight: const Radius.circular(6.0),
-        ))
-        ..addRRect(RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-12.5, 6.0, 25.0, 50.0),
-          const Radius.circular(3.0),
-        ));
+        ..addRRect(
+          RRect.fromRectAndCorners(
+            const Rect.fromLTWH(-38.0, -34.0, 76.0, 44.0),
+            topLeft: const Radius.circular(4.0),
+            topRight: const Radius.circular(4.0),
+            bottomLeft: const Radius.circular(6.0),
+            bottomRight: const Radius.circular(6.0),
+          ),
+        )
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-12.5, 6.0, 25.0, 50.0),
+            const Radius.circular(3.0),
+          ),
+        );
       final fullCradle = Path.combine(PathOperation.union, ringPath, tBridge);
 
-      _drawPathBlurShadow(c, fullCradle, 3.2, 8.5, 11.0, const Color(0x4E12151B));
-      _drawPathBlurShadow(c, fullCradle, 1.2, 3.0, 4.0, const Color(0x440E1015));
+      _drawPathBlurShadow(
+        c,
+        fullCradle,
+        3.2,
+        8.5,
+        11.0,
+        const Color(0x4E12151B),
+      );
+      _drawPathBlurShadow(
+        c,
+        fullCradle,
+        1.2,
+        3.0,
+        4.0,
+        const Color(0x440E1015),
+      );
 
       final metalShader = ui.Gradient.linear(
         const Offset(-rw / 2, -rh / 2),
@@ -1131,7 +1251,11 @@ class KeyboardBakeCache {
       // Crisp chamfered inner & outer specular rim on the tubular oval
       c.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: rw - tube, height: rh - tube),
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: rw - tube,
+            height: rh - tube,
+          ),
           const Radius.circular((rh - tube) / 2),
         ),
         Paint()
@@ -1149,132 +1273,32 @@ class KeyboardBakeCache {
 
   /// Sculpted continuous 90-degree cast-steel L-flange ear with Ø34u/Ø15u clean transparent bore hole (cut_spacebar_torsion.png)
   /// Anchor (0,0) = bore-hole center; curved crank elbow terminates at (±90, +85) into torsion hinge anvil block.
-  ui.Image _bakeSpaceEarSprite(Rect bounds, {required bool isRight}) {
-    return _renderSprite(bounds, (c) {
-      final dir = isRight ? -1.0 : 1.0;
-
-      // Smooth continuous cast-steel ribbon from upper mount (dir*20, -40) down to y=68 then smooth R=16u 90° bend to (dir*90, 82)
-      final ribbonCenterline = Path()
-        ..moveTo(dir * 21.0, -40.0)
-        ..lineTo(dir * 21.0, 64.0)
-        ..quadraticBezierTo(dir * 21.0, 82.0, dir * 39.0, 82.0)
-        ..lineTo(dir * 90.0, 82.0);
-
-      // Thick rounded stroke converted or layered cleanly with the Ø34u protruding bore lug
-      final lugCircle = Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 17.5));
-      final earNeck = Path()
-        ..addRRect(RRect.fromRectAndRadius(
-          Rect.fromLTRB(isRight ? -24.0 : 0.0, -13.0, isRight ? 0.0 : 24.0, 13.0),
-          const Radius.circular(6.0),
-        ));
-      final spineUpper = Path()
-        ..addRRect(RRect.fromRectAndRadius(
-          Rect.fromLTRB(isRight ? -29.0 : 13.0, -44.0, isRight ? -13.0 : 29.0, 66.0),
-          const Radius.circular(7.5),
-        ));
-      // Smooth rounded elbow corner block (outer fillet R=18u)
-      final elbowArm = Path()
-        ..addRRect(RRect.fromRectAndRadius(
-          Rect.fromLTRB(isRight ? -92.0 : 13.0, 52.0, isRight ? -13.0 : 92.0, 90.0),
-          const Radius.circular(18.0),
-        ));
-      // Carve inner corner fillet so the L-bend has uniform 16u cast-steel wall thickness!
-      final innerCornerCut = Path()
-        ..addRRect(RRect.fromRectAndRadius(
-          Rect.fromLTRB(isRight ? -96.0 : 29.0, 34.0, isRight ? -29.0 : 96.0, 74.0),
-          const Radius.circular(14.0),
-        ));
-      final cleanElbow = Path.combine(PathOperation.difference, elbowArm, innerCornerCut);
-
-      final unionSolid = Path.combine(
-        PathOperation.union,
-        Path.combine(PathOperation.union, lugCircle, earNeck),
-        Path.combine(PathOperation.union, spineUpper, cleanElbow),
-      );
-      // Clean Ø15u transparent bore hole through the protruding ear
-      final boreHole = Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 7.5));
-      final bracketPath = Path.combine(PathOperation.difference, unionSolid, boreHole);
-
-      _drawPathBlurShadow(c, bracketPath, 2.8, 6.2, 6.0, const Color(0x4A12151B));
-      _drawPathBlurShadow(c, bracketPath, 0.9, 2.4, 2.6, const Color(0x400E1015));
-
-      c.drawPath(
-        bracketPath,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            const Offset(-32, -44),
-            const Offset(54, 90),
-            const [
-              Color(0xFF424650),
-              Color(0xFF8A909D),
-              Color(0xFF565B66),
-              Color(0xFF282B33),
-              Color(0xFF585D68),
-              Color(0xFF1C1F25),
-            ],
-            const [0.0, 0.24, 0.46, 0.72, 0.88, 1.0],
-          ),
-      );
-
-      // Subtle continuous bevel highlight tracing the sculpted 90° cast bend
-      c.save();
-      c.clipPath(bracketPath);
-      c.drawPath(
-        ribbonCenterline,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.2
-          ..strokeCap = StrokeCap.round
-          ..color = const Color(0x55D4D8E4),
-      );
-      c.drawCircle(
-        Offset.zero,
-        8.3,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.0
-          ..shader = ui.Gradient.linear(
-            const Offset(-8, -8),
-            const Offset(8, 8),
-            const [Color(0xDD101217), Color(0xCCCFD4E0)],
-          ),
-      );
-      c.restore();
-
-      // Torsion hinge anvil block clamping the inner crank end at (dir * 84, 82)
-      final anvilRRect = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(dir * 84.0, 82.0), width: 22.0, height: 20.0),
-        const Radius.circular(4.5),
-      );
-      _drawBlurShadow(c, anvilRRect, 2.0, 4.5, 6.0, const Color(0x48101217));
-      c.drawRRect(
-        anvilRRect,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            Offset(dir * 84.0 - 11.0, 72.0),
-            Offset(dir * 84.0 + 11.0, 92.0),
-            const [Color(0xFF565B66), Color(0xFF2A2E36), Color(0xFF14161B)],
-            const [0.0, 0.52, 1.0],
-          ),
-      );
-    });
-  }
 
   void _bakeShadows() {
     (ui.Image, Rect) bakeShape(double w, double h) {
       final r = h / 2;
-      final bounds = Rect.fromCenter(center: Offset.zero, width: w + 88, height: h + 96);
+      final bounds = Rect.fromCenter(
+        center: Offset.zero,
+        width: w + 88,
+        height: h + 96,
+      );
       final s = _bakedScale;
       final pxW = math.max(1, (bounds.width * s).ceil());
       final pxH = math.max(1, (bounds.height * s).ceil());
       final rec = ui.PictureRecorder();
-      final c = Canvas(rec, Rect.fromLTWH(0, 0, pxW.toDouble(), pxH.toDouble()));
+      final c = Canvas(
+        rec,
+        Rect.fromLTWH(0, 0, pxW.toDouble(), pxH.toDouble()),
+      );
       c.scale(s, s);
       c.translate(-bounds.left, -bounds.top);
 
       _drawBlurShadow(
         c,
-        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: w - 4, height: h - 2), Radius.circular(r)),
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset.zero, width: w - 4, height: h - 2),
+          Radius.circular(r),
+        ),
         2.0,
         16.0,
         28.0,
@@ -1282,7 +1306,10 @@ class KeyboardBakeCache {
       );
       _drawBlurShadow(
         c,
-        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: w - 2, height: h - 1), Radius.circular(r)),
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset.zero, width: w - 2, height: h - 1),
+          Radius.circular(r),
+        ),
         0.5,
         5.0,
         9.0,
@@ -1321,7 +1348,13 @@ class KeyboardBakeCache {
     _keySprites.clear();
 
     for (final def in kKeyDefs) {
-      _keySprites[def.id] = _bakeSingleKey(def, layer, shifted, capsLock, actionLabel);
+      _keySprites[def.id] = _bakeSingleKey(
+        def,
+        layer,
+        shifted,
+        capsLock,
+        actionLabel,
+      );
     }
   }
 
@@ -1343,7 +1376,11 @@ class KeyboardBakeCache {
       height: def.h + 8,
     );
 
-    ui.Image bakeKey(Rect bounds, {required bool includeShadowAndSkirt, required bool pressed, required bool crystal}) {
+    ui.Image bakeKey(
+      Rect bounds, {
+      required bool includeShadowAndSkirt,
+      required bool pressed,
+    }) {
       return _renderSprite(bounds, (c) {
         _paintKeycapToLocalOrigin(
           c,
@@ -1354,18 +1391,26 @@ class KeyboardBakeCache {
           actionLabel,
           includeShadowAndSkirt: includeShadowAndSkirt,
           pressed: pressed,
-          crystal: crystal,
         );
       });
     }
 
     return BakedKeySprite(
-      restImage: bakeKey(restBounds, includeShadowAndSkirt: true, pressed: false, crystal: false),
-      topImage: bakeKey(topBounds, includeShadowAndSkirt: false, pressed: false, crystal: false),
-      pressedTopImage: bakeKey(topBounds, includeShadowAndSkirt: false, pressed: true, crystal: false),
-      crystalRestImage: bakeKey(restBounds, includeShadowAndSkirt: true, pressed: false, crystal: true),
-      crystalTopImage: bakeKey(topBounds, includeShadowAndSkirt: false, pressed: false, crystal: true),
-      crystalPressedTopImage: bakeKey(topBounds, includeShadowAndSkirt: false, pressed: true, crystal: true),
+      restImage: bakeKey(
+        restBounds,
+        includeShadowAndSkirt: true,
+        pressed: false,
+      ),
+      topImage: bakeKey(
+        topBounds,
+        includeShadowAndSkirt: false,
+        pressed: false,
+      ),
+      pressedTopImage: bakeKey(
+        topBounds,
+        includeShadowAndSkirt: false,
+        pressed: true,
+      ),
       restBounds: restBounds,
       topBounds: topBounds,
     );
@@ -1380,7 +1425,6 @@ class KeyboardBakeCache {
     String actionLabel, {
     required bool includeShadowAndSkirt,
     required bool pressed,
-    bool crystal = false,
   }) {
     final w = def.w;
     final h = def.h;
@@ -1402,36 +1446,30 @@ class KeyboardBakeCache {
     );
     final bezelRect = Rect.fromLTWH(x, yTop, w, h);
     final bezelRRect = RRect.fromRectAndRadius(bezelRect, Radius.circular(r));
-    final faceCutoutPath = Path()..addRRect(faceRRect);
 
     if (includeShadowAndSkirt) {
-      if (crystal) {
-        // Crystal mode: NEVER fill opaque dark skirt/shadow behind the transparent crystal window!
-        c.save();
-        c.clipPath(
-          Path.combine(
-            PathOperation.difference,
-            Path()..addRect(Rect.fromLTWH(x - 60, yTop - 60, w + 120, h + 130)),
-            faceCutoutPath,
-          ),
-        );
-      }
       // Deep multi-pass photographic floor shadow (broad diffuse studio bloom + tight contact rim)
       _drawBlurShadow(
         c,
-        RRect.fromRectAndRadius(Rect.fromLTWH(x + 2, yTop + skirtDrop + 5, w - 4, h - 2), Radius.circular(r)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x + 2, yTop + skirtDrop + 5, w - 4, h - 2),
+          Radius.circular(r),
+        ),
         3.5,
         16.0,
         30.0,
-        Color.fromARGB(crystal ? 0x3A : 0x6E, 0x12, 0x15, 0x1B),
+        Color.fromARGB(0x6E, 0x12, 0x15, 0x1B),
       );
       _drawBlurShadow(
         c,
-        RRect.fromRectAndRadius(Rect.fromLTWH(x + 1, yTop + skirtDrop + 1.5, w - 2, h - 1), Radius.circular(r)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x + 1, yTop + skirtDrop + 1.5, w - 2, h - 1),
+          Radius.circular(r),
+        ),
         1.0,
         5.5,
         9.5,
-        Color.fromARGB(crystal ? 0x36 : 0x66, 0x0E, 0x10, 0x15),
+        Color.fromARGB(0x66, 0x0E, 0x10, 0x15),
       );
 
       // High-contrast cylindrical chrome side skirt blending naturally into floor shadow
@@ -1454,23 +1492,12 @@ class KeyboardBakeCache {
         const [0.0, 0.14, 0.32, 0.50, 0.68, 0.86, 1.0],
       );
       c.drawRRect(skirtRRect, Paint()..shader = skirtShader);
-      if (crystal) {
-        c.restore();
-      }
     }
 
-    // 1. High-Contrast Liquid-Metal Chrome Bezel Ring (punched hollow in crystal mode!)
-    final isModeActive = def.special == KeySpecial.mode && layer != KeyboardLayer.abc;
-    if (crystal) {
-      c.save();
-      c.clipPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRRect(bezelRRect),
-          faceCutoutPath,
-        ),
-      );
-    }
+    // 1. High-Contrast Liquid-Metal Chrome Bezel Ring (punched hollow in classic mode!)
+    final isModeActive =
+        def.special == KeySpecial.mode && layer != KeyboardLayer.abc;
+
     if (pressed || isModeActive) {
       final pg = ui.Gradient.linear(
         Offset(0, yTop),
@@ -1554,18 +1581,18 @@ class KeyboardBakeCache {
                   Color(0x380C0E12),
                 ]
               : def.pill
-                  ? const [
-                      Color(0x28FFFFFF),
-                      Color(0x00FFFFFF),
-                      Color(0x1414161C),
-                      Color(0x28121418),
-                    ]
-                  : const [
-                      Color(0x52FFFFFF),
-                      Color(0x00FFFFFF),
-                      Color(0x1614161C),
-                      Color(0x2E121418),
-                    ],
+              ? const [
+                  Color(0x28FFFFFF),
+                  Color(0x00FFFFFF),
+                  Color(0x1414161C),
+                  Color(0x28121418),
+                ]
+              : const [
+                  Color(0x52FFFFFF),
+                  Color(0x00FFFFFF),
+                  Color(0x1614161C),
+                  Color(0x2E121418),
+                ],
           const [0.0, 0.22, 0.76, 1.0],
         ),
     );
@@ -1587,8 +1614,8 @@ class KeyboardBakeCache {
           (pressed || isModeActive)
               ? const [Color(0x428A8E98), Color(0x14464952), Color(0x24686C76)]
               : def.pill
-                  ? const [Color(0x78E4E7EF), Color(0x24828690), Color(0x62DFE2EC)]
-                  : const [Color(0xD8FFFFFF), Color(0x66C4C8D2), Color(0x7AE4E7EF)],
+              ? const [Color(0x78E4E7EF), Color(0x24828690), Color(0x62DFE2EC)]
+              : const [Color(0xD8FFFFFF), Color(0x66C4C8D2), Color(0x7AE4E7EF)],
           const [0.0, 0.50, 1.0],
         ),
     );
@@ -1630,44 +1657,97 @@ class KeyboardBakeCache {
         ),
     );
 
-    // 2. Sculpted Inner Cup Wall + Face (opaque porcelain/ruby OR bright icy frosted crystal glass)
-    if (crystal) {
-      c.restore(); // End hollow bezel ring clip
-      c.save();
-      c.clipRRect(faceRRect);
-      // Optical sapphire glass (#F4F7FF 22% top -> #DCE4F2 10% center -> #FFFFFF 36% bottom caustic crescent)
-      c.drawRRect(
-        faceRRect,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            Offset(0, fy),
-            Offset(0, fy + fh),
-            def.isRed
-                ? (pressed
-                    ? const [Color(0x88921226), Color(0x74C0203A), Color(0x90E23854)]
-                    : const [Color(0x74B81B33), Color(0x58DE2846), Color(0x86F44864)])
-                : (pressed
-                    ? const [Color(0x48F4F7FF), Color(0x28DCE4F2), Color(0x64FFFFFF)]
-                    : const [Color(0x38F4F7FF), Color(0x1ADCE4F2), Color(0x5CFFFFFF)]),
-            const [0.0, 0.52, 1.0],
-          ),
+    // 2. Sculpted Inner Cup Wall + Face (opaque porcelain/ruby OR bright icy frosted classic glass)
+
+    // Crisp 360-degree dark recessed inner step groove (~1.8u #2E323B) separating chrome ring from 92u porcelain cup
+    final cupWallRRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(fx - 2.2, fy - 2.2, fw + 4.4, fh + 4.4),
+      Radius.circular(fr + 2.2),
+    );
+    final cupWallShader = ui.Gradient.linear(
+      Offset(0, fy - 2.2),
+      Offset(0, fy + fh + 2.2),
+      (pressed || isModeActive)
+          ? const [Color(0xE8181A20), Color(0xB82E323B), Color(0xD8525660)]
+          : const [Color(0xF022252C), Color(0xC8383C45), Color(0xE060646E)],
+      const [0.0, 0.48, 1.0],
+    );
+    c.drawRRect(cupWallRRect, Paint()..shader = cupWallShader);
+
+    // 3. Soft Studio Porcelain / Deep Ruby Key Face
+    if (def.isRed) {
+      final rg = ui.Gradient.linear(
+        Offset(0, fy),
+        Offset(0, fy + fh),
+        pressed
+            ? const [
+                Color(0xFF680916),
+                Color(0xFF8A0E20),
+                Color(0xFF800C1C),
+                Color(0xFF941427),
+              ]
+            : const [
+                Color(0xFF8C0D1E),
+                Color(0xFFBC152D),
+                Color(0xFFCA1933),
+                Color(0xFFD61E38),
+              ],
+        const [0.0, 0.16, 0.72, 1.0],
       );
-      // Diagonal crystal glass specular highlight band
-      c.drawRect(
-        Rect.fromLTWH(fx - fw * 0.1, fy - fh * 0.15, fw * 1.2, fh * 0.56),
-        Paint()
-          ..shader = ui.Gradient.linear(
-            Offset(fx, fy),
-            Offset(fx + fw * 0.55, fy + fh * 0.55),
-            const [Color(0x58FFFFFF), Color(0x1EFFFFFF), Color(0x00FFFFFF)],
-            const [0.0, 0.45, 1.0],
-          ),
+      c.drawRRect(faceRRect, Paint()..shader = rg);
+    } else {
+      final fg = ui.Gradient.linear(
+        Offset(0, fy),
+        Offset(0, fy + fh),
+        (pressed || isModeActive)
+            ? const [
+                Color(0xFF9EA2AC),
+                Color(0xFFB2B6C0),
+                Color(0xFFB8BCC6),
+                Color(0xFFBEC2CB),
+                Color(0xFFB3B7C0),
+              ]
+            : const [
+                Color(0xFFDCDEE7),
+                Color(0xFFE7E8EF),
+                Color(0xFFEAECEF),
+                Color(0xFFE5E7EE),
+                Color(0xFFDCE0E9),
+              ],
+        const [0.0, 0.18, 0.56, 0.86, 1.0],
       );
-      // Crisp white inner specular rim + dark outer cup contact edge
+      c.drawRRect(faceRRect, Paint()..shader = fg);
+    }
+
+    // Soft top inner-cup concave ambient shadow (darker burgundy vignette on Backspace + bright bottom inner catchlight)
+    c.save();
+    c.clipRRect(faceRRect);
+    c.drawRRect(
+      faceRRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = def.isRed ? 6.0 : 5.2
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0)
+        ..shader = ui.Gradient.linear(
+          Offset(0, fy),
+          Offset(0, fy + fh),
+          [
+            (def.isRed ? const Color(0xFF42040C) : const Color(0xFF343740))
+                .withValues(alpha: pressed ? 0.38 : (def.isRed ? 0.34 : 0.24)),
+            Colors.transparent,
+            Colors.white.withValues(
+              alpha: pressed ? 0.08 : (def.isRed ? 0.34 : 0.26),
+            ),
+          ],
+          const [0.0, 0.45, 1.0],
+        ),
+    );
+    if (def.isRed && !pressed) {
+      // Crisp bright bottom-inner specular rim catchlight inside the Backspace carmine face
       c.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(fx + 1.1, fy + 1.1, fw - 2.2, fh - 2.2),
-          Radius.circular(fr - 1.1),
+          Rect.fromLTWH(fx + 1.0, fy + 1.0, fw - 2.0, fh - 2.0),
+          Radius.circular(fr - 1.0),
         ),
         Paint()
           ..style = PaintingStyle.stroke
@@ -1675,110 +1755,17 @@ class KeyboardBakeCache {
           ..shader = ui.Gradient.linear(
             Offset(0, fy),
             Offset(0, fy + fh),
-            const [Color(0xCCFFFFFF), Color(0x55FFFFFF), Color(0xAAFFFFFF)],
-            const [0.0, 0.5, 1.0],
-          ),
-      );
-      c.restore();
-      c.drawRRect(
-        faceRRect,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6
-          ..color = const Color(0xCC22252C),
-      );
-    } else {
-      // Crisp 360-degree dark recessed inner step groove (~1.8u #2E323B) separating chrome ring from 92u porcelain cup
-      final cupWallRRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(fx - 2.2, fy - 2.2, fw + 4.4, fh + 4.4),
-        Radius.circular(fr + 2.2),
-      );
-      final cupWallShader = ui.Gradient.linear(
-        Offset(0, fy - 2.2),
-        Offset(0, fy + fh + 2.2),
-        (pressed || isModeActive)
-            ? const [Color(0xE8181A20), Color(0xB82E323B), Color(0xD8525660)]
-            : const [Color(0xF022252C), Color(0xC8383C45), Color(0xE060646E)],
-        const [0.0, 0.48, 1.0],
-      );
-      c.drawRRect(cupWallRRect, Paint()..shader = cupWallShader);
-
-      // 3. Soft Studio Porcelain / Deep Ruby Key Face
-      if (def.isRed) {
-        final rg = ui.Gradient.linear(
-          Offset(0, fy),
-          Offset(0, fy + fh),
-          pressed
-              ? const [Color(0xFF680916), Color(0xFF8A0E20), Color(0xFF800C1C), Color(0xFF941427)]
-              : const [Color(0xFF8C0D1E), Color(0xFFBC152D), Color(0xFFCA1933), Color(0xFFD61E38)],
-          const [0.0, 0.16, 0.72, 1.0],
-        );
-        c.drawRRect(faceRRect, Paint()..shader = rg);
-      } else {
-        final fg = ui.Gradient.linear(
-          Offset(0, fy),
-          Offset(0, fy + fh),
-          (pressed || isModeActive)
-              ? const [
-                  Color(0xFF9EA2AC),
-                  Color(0xFFB2B6C0),
-                  Color(0xFFB8BCC6),
-                  Color(0xFFBEC2CB),
-                  Color(0xFFB3B7C0),
-                ]
-              : const [
-                  Color(0xFFDCDEE7),
-                  Color(0xFFE7E8EF),
-                  Color(0xFFEAECEF),
-                  Color(0xFFE5E7EE),
-                  Color(0xFFDCE0E9),
-                ],
-          const [0.0, 0.18, 0.56, 0.86, 1.0],
-        );
-        c.drawRRect(faceRRect, Paint()..shader = fg);
-      }
-
-      // Soft top inner-cup concave ambient shadow (darker burgundy vignette on Backspace + bright bottom inner catchlight)
-      c.save();
-      c.clipRRect(faceRRect);
-      c.drawRRect(
-        faceRRect,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = def.isRed ? 6.0 : 5.2
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0)
-          ..shader = ui.Gradient.linear(
-            Offset(0, fy),
-            Offset(0, fy + fh),
-            [
-              (def.isRed ? const Color(0xFF42040C) : const Color(0xFF343740))
-                  .withValues(alpha: pressed ? 0.38 : (def.isRed ? 0.34 : 0.24)),
+            const [
               Colors.transparent,
-              Colors.white.withValues(alpha: pressed ? 0.08 : (def.isRed ? 0.34 : 0.26)),
+              Colors.transparent,
+              Color(0x55FF90A0),
+              Color(0x99FFD8DF),
             ],
-            const [0.0, 0.45, 1.0],
+            const [0.0, 0.65, 0.88, 1.0],
           ),
       );
-      if (def.isRed && !pressed) {
-        // Crisp bright bottom-inner specular rim catchlight inside the Backspace carmine face
-        c.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(fx + 1.0, fy + 1.0, fw - 2.0, fh - 2.0),
-            Radius.circular(fr - 1.0),
-          ),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.0
-            ..shader = ui.Gradient.linear(
-              Offset(0, fy),
-              Offset(0, fy + fh),
-              const [Colors.transparent, Colors.transparent, Color(0x55FF90A0), Color(0x99FFD8DF)],
-              const [0.0, 0.65, 0.88, 1.0],
-            ),
-        );
-      }
-      c.restore();
     }
+    c.restore();
 
     _drawLegendAtOrigin(
       c,
@@ -1789,7 +1776,6 @@ class KeyboardBakeCache {
       actionLabel,
       yOffset: yTop + h / 2.0,
       pressed: pressed,
-      crystal: crystal,
     );
   }
 
@@ -1802,16 +1788,11 @@ class KeyboardBakeCache {
     String actionLabel, {
     double yOffset = 0.0,
     bool pressed = false,
-    bool crystal = false,
   }) {
     final cfg = kKeyboardLayers[layer]!;
-    final inkColor = crystal
-        ? (def.isRed
-            ? const Color(0xFFFCE8EC)
-            : (pressed ? const Color(0xFF0A0C10) : const Color(0xFF101319)))
-        : (def.isRed
-            ? (pressed ? const Color(0xFF1D0408) : const Color(0xFF2A050A))
-            : (pressed ? const Color(0xFF191C22) : const Color(0xFF1F2228)));
+    final inkColor = def.isRed
+        ? (pressed ? const Color(0xFF1D0408) : const Color(0xFF2A050A))
+        : (pressed ? const Color(0xFF191C22) : const Color(0xFF1F2228));
 
     c.save();
     c.translate(0, yOffset);
@@ -1896,8 +1877,22 @@ class KeyboardBakeCache {
         ..color = inkColor;
       c.drawCircle(Offset.zero, 25.0, strokePaint);
       final eyePaint = Paint()..color = inkColor;
-      c.drawOval(Rect.fromCenter(center: const Offset(-8.2, -6.2), width: 3.4, height: 4.8), eyePaint);
-      c.drawOval(Rect.fromCenter(center: const Offset(8.2, -6.2), width: 3.4, height: 4.8), eyePaint);
+      c.drawOval(
+        Rect.fromCenter(
+          center: const Offset(-8.2, -6.2),
+          width: 3.4,
+          height: 4.8,
+        ),
+        eyePaint,
+      );
+      c.drawOval(
+        Rect.fromCenter(
+          center: const Offset(8.2, -6.2),
+          width: 3.4,
+          height: 4.8,
+        ),
+        eyePaint,
+      );
       final smile = Path()
         ..moveTo(-12.5, 3.8)
         ..lineTo(12.5, 3.8)
@@ -1948,9 +1943,15 @@ class KeyboardBakeCache {
             final arrowShaft = Path()
               ..moveTo(15, -17)
               ..lineTo(26, -17)
-              ..arcToPoint(const Offset(30, -13), radius: const Radius.circular(4))
+              ..arcToPoint(
+                const Offset(30, -13),
+                radius: const Radius.circular(4),
+              )
               ..lineTo(30, 1)
-              ..arcToPoint(const Offset(26, 5), radius: const Radius.circular(4))
+              ..arcToPoint(
+                const Offset(26, 5),
+                radius: const Radius.circular(4),
+              )
               ..lineTo(-27, 5);
             c.drawPath(arrowShaft, p);
             final head = Path()
@@ -1961,16 +1962,6 @@ class KeyboardBakeCache {
         }
       }
 
-      if (crystal) {
-        drawReturnAction(
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 6.2
-            ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round
-            ..color = const Color(0xDDFFFFFF),
-        );
-      }
       drawReturnAction(
         Paint()
           ..style = PaintingStyle.stroke
@@ -2013,17 +2004,18 @@ class KeyboardBakeCache {
       return;
     }
 
-    final useSans = isSans ||
+    final useSans =
+        isSans ||
         isSansPunct ||
         layer == KeyboardLayer.arabic ||
         layer == KeyboardLayer.arabicShift;
     final fontSize = isSans
         ? 39.0
         : ((isSansPunct ||
-                layer == KeyboardLayer.arabic ||
-                layer == KeyboardLayer.arabicShift)
-            ? 52.0
-            : (isNum123 ? 47.0 : 64.0));
+                  layer == KeyboardLayer.arabic ||
+                  layer == KeyboardLayer.arabicShift)
+              ? 52.0
+              : (isNum123 ? 47.0 : 64.0));
     final fontFamily = useSans ? 'sans-serif' : 'Arvo';
     final ty = useSans ? 0.5 : 1.0;
 
@@ -2041,27 +2033,7 @@ class KeyboardBakeCache {
     )..layout();
 
     final pos = Offset(-fillTp.width / 2, ty - fillTp.height / 2);
-    if (crystal && !def.isRed) {
-      // Crisp frosty white backing halo so dark text stays razor-legible over moving steel chassis
-      final haloTp = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(
-            fontFamily: fontFamily,
-            fontSize: fontSize,
-            fontWeight: FontWeight.w400,
-            foreground: Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 4.2
-              ..strokeJoin = StrokeJoin.round
-              ..color = const Color(0xE8FFFFFF),
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      haloTp.paint(c, pos);
-      haloTp.dispose();
-    }
+
     if (!useSans) {
       // Micro-optical weight boost matching REF Arvo letterform fullness without chunky Bold
       fillTp.paint(c, pos + const Offset(0.32, 0.0));
@@ -2093,8 +2065,6 @@ class KeyboardBakeCache {
   void _disposeAll() {
     deckImage?.dispose();
     deckImage = null;
-    blueprintDeckImage?.dispose();
-    blueprintDeckImage = null;
     barImage?.dispose();
     barImage = null;
     barShortImage?.dispose();
@@ -2121,10 +2091,6 @@ class KeyboardBakeCache {
     sliderBlockImage = null;
     returnCradleImage?.dispose();
     returnCradleImage = null;
-    spaceEarLeftImage?.dispose();
-    spaceEarLeftImage = null;
-    spaceEarRightImage?.dispose();
-    spaceEarRightImage = null;
     roundShadowImage?.dispose();
     roundShadowImage = null;
     pillShadowImage?.dispose();

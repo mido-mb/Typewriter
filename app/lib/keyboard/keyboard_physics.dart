@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' show Offset;
+
 import 'package:flutter/foundation.dart';
+
 import 'keyboard_geometry.dart';
 
 enum KeyPhase { idle, down, hold, up }
@@ -31,7 +33,8 @@ class KeyboardPhysicsController extends ChangeNotifier {
   final Map<String, KeyPhysState> keys = {
     for (final def in kBaseKeyDefs) def.id: KeyPhysState(def),
     for (final def in kArabicKeyDefs.where(
-        (d) => !kBaseKeyDefs.any((b) => b.id == d.id)))
+      (d) => !kBaseKeyDefs.any((b) => b.id == d.id),
+    ))
       def.id: KeyPhysState(def),
   };
 
@@ -118,9 +121,7 @@ class KeyboardPhysicsController extends ChangeNotifier {
     if (dt <= 0.0) return _active;
 
     var anyActive = false;
-    final barTargets = <Object, double>{
-      for (final bk in bars.keys) bk: 0.0,
-    };
+    final barTargets = <Object, double>{for (final bk in bars.keys) bk: 0.0};
 
     for (final kp in keys.values) {
       // Crisp 44ms mechanical strike down + 46ms dwell + visible 118ms spring return (145ms heavy keys)
@@ -230,7 +231,8 @@ class KeyboardPhysicsController extends ChangeNotifier {
 
     // Coupled Spacebar spring harmonic overshoot & torsion crossbar twist
     final spP = bars['SPACE']?.p ?? 0.0;
-    if ((spP - spaceSpringStretch).abs() > 0.001 || _spaceSpringV.abs() > 0.003) {
+    if ((spP - spaceSpringStretch).abs() > 0.001 ||
+        _spaceSpringV.abs() > 0.003) {
       final a = 360.0 * (spP - spaceSpringStretch) - 21.0 * _spaceSpringV;
       _spaceSpringV += a * dt;
       spaceSpringStretch += _spaceSpringV * dt;
@@ -240,7 +242,8 @@ class KeyboardPhysicsController extends ChangeNotifier {
       _spaceSpringV = 0.0;
     }
 
-    if ((spP - spaceTorsionTwist).abs() > 0.001 || _spaceTorsionV.abs() > 0.003) {
+    if ((spP - spaceTorsionTwist).abs() > 0.001 ||
+        _spaceTorsionV.abs() > 0.003) {
       final a = 330.0 * (spP - spaceTorsionTwist) - 20.0 * _spaceTorsionV;
       _spaceTorsionV += a * dt;
       spaceTorsionTwist += _spaceTorsionV * dt;
@@ -289,7 +292,10 @@ class KeyboardPhysicsController extends ChangeNotifier {
     // Voronoi fallback inside the active keybed area so gap taps never drop
     if (designPos.dy >= 230.0 && designPos.dy <= 955.0) {
       for (final def in kKeyDefs) {
-        final clampedX = designPos.dx.clamp(def.x - def.w * 0.35, def.x + def.w * 0.35);
+        final clampedX = designPos.dx.clamp(
+          def.x - def.w * 0.35,
+          def.x + def.w * 0.35,
+        );
         final dx = designPos.dx - clampedX;
         final dy = designPos.dy - def.y;
         final d2 = dx * dx + dy * dy;

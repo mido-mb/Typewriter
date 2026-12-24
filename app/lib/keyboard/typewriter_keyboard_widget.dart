@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+
 import 'keyboard_bake_cache.dart';
 import 'keyboard_bridge.dart';
 import 'keyboard_geometry.dart';
@@ -26,7 +28,8 @@ class TypewriterKeyboardWidget extends StatefulWidget {
   });
 
   @override
-  State<TypewriterKeyboardWidget> createState() => TypewriterKeyboardWidgetState();
+  State<TypewriterKeyboardWidget> createState() =>
+      TypewriterKeyboardWidgetState();
 }
 
 class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
@@ -52,7 +55,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   bool _quickMenuOpen = false;
   bool _clipboardOpen = false;
   List<String> _clipboardItems = const [];
-  int _emojiCategoryIndex = 1; // 0: Recent, 1: Faces, 2: Hands, 3: Hearts, 4: Nature, 5: Objects
+  int _emojiCategoryIndex =
+      1; // 0: Recent, 1: Faces, 2: Hands, 3: Hearts, 4: Nature, 5: Objects
   final List<String> _recentEmojis = [];
   Timer? _emojiBkspTimer;
 
@@ -100,46 +104,304 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     (
       label: 'Faces',
       items: [
-        '😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰',
-        '😍', '🤩', '😘', '😗', '😚', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫',
-        '🤔', '🫡', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😌', '😔',
-        '😪', '🤤', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯',
-        '🤠', '🥳', '🥸', '😎', '🤓', '🧐', '😕', '😟', '🙁', '😮', '😯', '😲', '😳', '🥺',
-        '😭', '😤', '😠', '😡', '🤬', '😈', '💀', '🤡', '👻', '👽', '🤖', '💩',
+        '😀',
+        '😃',
+        '😄',
+        '😁',
+        '😆',
+        '😅',
+        '🤣',
+        '😂',
+        '🙂',
+        '🙃',
+        '😉',
+        '😊',
+        '😇',
+        '🥰',
+        '😍',
+        '🤩',
+        '😘',
+        '😗',
+        '😚',
+        '😋',
+        '😛',
+        '😜',
+        '🤪',
+        '😝',
+        '🤑',
+        '🤗',
+        '🤭',
+        '🤫',
+        '🤔',
+        '🫡',
+        '🤐',
+        '🤨',
+        '😐',
+        '😑',
+        '😶',
+        '😏',
+        '😒',
+        '🙄',
+        '😬',
+        '🤥',
+        '😌',
+        '😔',
+        '😪',
+        '🤤',
+        '😴',
+        '😷',
+        '🤒',
+        '🤕',
+        '🤢',
+        '🤮',
+        '🤧',
+        '🥵',
+        '🥶',
+        '🥴',
+        '😵',
+        '🤯',
+        '🤠',
+        '🥳',
+        '🥸',
+        '😎',
+        '🤓',
+        '🧐',
+        '😕',
+        '😟',
+        '🙁',
+        '😮',
+        '😯',
+        '😲',
+        '😳',
+        '🥺',
+        '😭',
+        '😤',
+        '😠',
+        '😡',
+        '🤬',
+        '😈',
+        '💀',
+        '🤡',
+        '👻',
+        '👽',
+        '🤖',
+        '💩',
       ],
     ),
     (
       label: 'Hands',
       items: [
-        '👋', '🤚', '🖐️', '✋', '🖖', '👌', '🤌', '🤏', '✌️', '🤞', '🫰', '🤟', '🤘', '🤙',
-        '👈', '👉', '👆', '👇', '☝️', '👍', '👎', '✊', '👊', '🤛', '🤜', '👏', '🙌', '🫶',
-        '👐', '🤲', '🤝', '🙏', '✍️', '💅', '🤳', '💪', '🦾', '👀', '👁️', '🧠', '👂', '👃',
+        '👋',
+        '🤚',
+        '🖐️',
+        '✋',
+        '🖖',
+        '👌',
+        '🤌',
+        '🤏',
+        '✌️',
+        '🤞',
+        '🫰',
+        '🤟',
+        '🤘',
+        '🤙',
+        '👈',
+        '👉',
+        '👆',
+        '👇',
+        '☝️',
+        '👍',
+        '👎',
+        '✊',
+        '👊',
+        '🤛',
+        '🤜',
+        '👏',
+        '🙌',
+        '🫶',
+        '👐',
+        '🤲',
+        '🤝',
+        '🙏',
+        '✍️',
+        '💅',
+        '🤳',
+        '💪',
+        '🦾',
+        '👀',
+        '👁️',
+        '🧠',
+        '👂',
+        '👃',
       ],
     ),
     (
       label: 'Hearts',
       items: [
-        '❤️', '🩷', '🧡', '💛', '💚', '💙', '🩵', '💜', '🖤', '🩶', '🤍', '🤎', '💔', '❤️‍🔥',
-        '❤️‍🩹', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟', '✨', '💫', '⭐', '🌟',
-        '💥', '💢', '💦', '💨', '🔥', '💯', '🎉', '🎊', '🎈', '🎁', '🏆', '🥇', '🎯', '✅',
+        '❤️',
+        '🩷',
+        '🧡',
+        '💛',
+        '💚',
+        '💙',
+        '🩵',
+        '💜',
+        '🖤',
+        '🩶',
+        '🤍',
+        '🤎',
+        '💔',
+        '❤️‍🔥',
+        '❤️‍🩹',
+        '❣️',
+        '💕',
+        '💞',
+        '💓',
+        '💗',
+        '💖',
+        '💘',
+        '💝',
+        '💟',
+        '✨',
+        '💫',
+        '⭐',
+        '🌟',
+        '💥',
+        '💢',
+        '💦',
+        '💨',
+        '🔥',
+        '💯',
+        '🎉',
+        '🎊',
+        '🎈',
+        '🎁',
+        '🏆',
+        '🥇',
+        '🎯',
+        '✅',
       ],
     ),
     (
       label: 'Nature',
       items: [
-        '🌞', '🌝', '🌙', '⭐', '☀️', '⛅', '☁️', '🌧️', '⛈️', '🌩️', '❄️', '⚡', '🌈', '🌊',
-        '🔥', '💧', '🌸', '🌹', '🌺', '🌻', '🌼', '🌷', '🌱', '🪴', '🌲', '🌳', '🌴', '🌵',
-        '🍀', '🍁', '🍂', '🍃', '🐶', '🐱', '🐭', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁',
-        '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦅', '🦉', '🦋', '🐝', '🐞', '🐢', '🐬',
+        '🌞',
+        '🌝',
+        '🌙',
+        '⭐',
+        '☀️',
+        '⛅',
+        '☁️',
+        '🌧️',
+        '⛈️',
+        '🌩️',
+        '❄️',
+        '⚡',
+        '🌈',
+        '🌊',
+        '🔥',
+        '💧',
+        '🌸',
+        '🌹',
+        '🌺',
+        '🌻',
+        '🌼',
+        '🌷',
+        '🌱',
+        '🪴',
+        '🌲',
+        '🌳',
+        '🌴',
+        '🌵',
+        '🍀',
+        '🍁',
+        '🍂',
+        '🍃',
+        '🐶',
+        '🐱',
+        '🐭',
+        '🐰',
+        '🦊',
+        '🐻',
+        '🐼',
+        '🐨',
+        '🐯',
+        '🦁',
+        '🐮',
+        '🐷',
+        '🐸',
+        '🐵',
+        '🐔',
+        '🐧',
+        '🐦',
+        '🦅',
+        '🦉',
+        '🦋',
+        '🐝',
+        '🐞',
+        '🐢',
+        '🐬',
       ],
     ),
     (
       label: 'Objects',
       items: [
-        '⌨️', '🖋️', '🖊️', '✏️', '📝', '📄', '📖', '📚', '💼', '📌', '📎', '✂️', '🔑', '🔒',
-        '🔓', '🔔', '🔕', '💡', '🔦', '📱', '💻', '🖥️', '🖨️', '📷', '🎥', '🎬', '🎧', '🎤',
-        '🎵', '🎶', '🎸', '🎹', '☕', '🍵', '🧋', '🍕', '🍔', '🍟', '🌮', '🍣', '🍩', '🍪',
-        '🎂', '🍰', '🍷', '🍺', '🚗', '✈️', '🚀', '🛸', '⌚', '⏰', '🧭', '💎', '🪙', '💳',
+        '⌨️',
+        '🖋️',
+        '🖊️',
+        '✏️',
+        '📝',
+        '📄',
+        '📖',
+        '📚',
+        '💼',
+        '📌',
+        '📎',
+        '✂️',
+        '🔑',
+        '🔒',
+        '🔓',
+        '🔔',
+        '🔕',
+        '💡',
+        '🔦',
+        '📱',
+        '💻',
+        '🖥️',
+        '🖨️',
+        '📷',
+        '🎥',
+        '🎬',
+        '🎧',
+        '🎤',
+        '🎵',
+        '🎶',
+        '🎸',
+        '🎹',
+        '☕',
+        '🍵',
+        '🧋',
+        '🍕',
+        '🍔',
+        '🍟',
+        '🌮',
+        '🍣',
+        '🍩',
+        '🍪',
+        '🎂',
+        '🍰',
+        '🍷',
+        '🍺',
+        '🚗',
+        '✈️',
+        '🚀',
+        '🛸',
+        '⌚',
+        '⏰',
+        '🧭',
+        '💎',
+        '🪙',
+        '💳',
       ],
     ),
   ];
@@ -218,7 +480,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       _shifted = ctx.shouldCapitalize;
     }
 
-    final layerSwitch = (ctx.isNumeric && !wasNumeric) ||
+    final layerSwitch =
+        (ctx.isNumeric && !wasNumeric) ||
         (!ctx.isNumeric && wasNumeric && _layer == KeyboardLayer.num);
 
     if (layerSwitch ||
@@ -228,7 +491,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       setState(() {
         if (ctx.isNumeric && !wasNumeric) {
           _layer = KeyboardLayer.num;
-        } else if (!ctx.isNumeric && wasNumeric && _layer == KeyboardLayer.num) {
+        } else if (!ctx.isNumeric &&
+            wasNumeric &&
+            _layer == KeyboardLayer.num) {
           _layer = KeyboardLayer.abc;
         }
       });
@@ -252,7 +517,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   void _applyShadowCommit(String text) {
     _shadowBeforeCursor = '$_shadowBeforeCursor$text';
     if (_shadowBeforeCursor.length > 80) {
-      _shadowBeforeCursor = _shadowBeforeCursor.substring(_shadowBeforeCursor.length - 80);
+      _shadowBeforeCursor = _shadowBeforeCursor.substring(
+        _shadowBeforeCursor.length - 80,
+      );
     }
     _refreshPredictions();
   }
@@ -281,9 +548,12 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   void _applyShadowReplaceWord(String replacement) {
     final m = RegExp(r"[A-Za-z'’]+$").firstMatch(_shadowBeforeCursor);
     final start = m != null ? m.start : _shadowBeforeCursor.length;
-    _shadowBeforeCursor = '${_shadowBeforeCursor.substring(0, start)}$replacement';
+    _shadowBeforeCursor =
+        '${_shadowBeforeCursor.substring(0, start)}$replacement';
     if (_shadowBeforeCursor.length > 80) {
-      _shadowBeforeCursor = _shadowBeforeCursor.substring(_shadowBeforeCursor.length - 80);
+      _shadowBeforeCursor = _shadowBeforeCursor.substring(
+        _shadowBeforeCursor.length - 80,
+      );
     }
     _refreshPredictions();
   }
@@ -295,7 +565,11 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   }
 
   /// Programmatic key press for demo playback inside the companion app.
-  void simulateKeyPress(String id, {bool hold = true, bool triggerAction = true}) {
+  void simulateKeyPress(
+    String id, {
+    bool hold = true,
+    bool triggerAction = true,
+  }) {
     _physics.pressKey(id);
     _ensureTickerRunning();
     if (triggerAction) {
@@ -399,7 +673,11 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         _lastCommitWasPredictionSpace = false;
         _applyShadowBackspace(delLen);
         _applyShadowCommit(raw);
-        _dispatchKeyAction(action: 'backspace', count: delLen, sound: 'backspace');
+        _dispatchKeyAction(
+          action: 'backspace',
+          count: delLen,
+          sound: 'backspace',
+        );
         unawaited(widget.bridge.commitText(raw));
         return;
       }
@@ -409,7 +687,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       _applyShadowBackspace(1);
       _dispatchKeyAction(action: 'backspace', count: 1, sound: 'backspace');
       if (_prefs.autoCaps && !_capsLock && _layer == KeyboardLayer.abc) {
-        final nextCap = _shadowBeforeCursor.isEmpty ||
+        final nextCap =
+            _shadowBeforeCursor.isEmpty ||
             RegExp(r'[.!?]\s+$|\n$').hasMatch(_shadowBeforeCursor);
         if (nextCap != _shifted) {
           setState(() => _shifted = nextCap);
@@ -423,7 +702,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       _lastCommitWasPredictionSpace = false;
       _applyShadowCommit('\n');
       _dispatchKeyAction(action: 'return', sound: 'return', heavy: true);
-      if (_prefs.autoCaps && !_capsLock && _layer == KeyboardLayer.abc && !_shifted) {
+      if (_prefs.autoCaps &&
+          !_capsLock &&
+          _layer == KeyboardLayer.abc &&
+          !_shifted) {
         setState(() => _shifted = true);
       }
       return;
@@ -480,7 +762,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         _emojiOpen = !_emojiOpen;
         _quickMenuOpen = false;
         _clipboardOpen = false;
-        if (_emojiOpen && _recentEmojis.isNotEmpty && _emojiCategoryIndex == 1) {
+        if (_emojiOpen &&
+            _recentEmojis.isNotEmpty &&
+            _emojiCategoryIndex == 1) {
           _emojiCategoryIndex = 0;
         }
       });
@@ -522,18 +806,27 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         now.difference(_lastSpaceTap!).inMilliseconds < 340 &&
         _shadowBeforeCursor.length >= 2 &&
         _shadowBeforeCursor.endsWith(' ') &&
-        RegExp(r'[A-Za-z0-9]$')
-            .hasMatch(_shadowBeforeCursor.substring(0, _shadowBeforeCursor.length - 1))) {
+        RegExp(r'[A-Za-z0-9]$').hasMatch(
+          _shadowBeforeCursor.substring(0, _shadowBeforeCursor.length - 1),
+        )) {
       _lastAutoCorrectRaw = null;
       _lastAutoCorrectReplaced = null;
       _lastCommitWasPredictionSpace = false;
       _applyShadowBackspace(1);
       _applyShadowCommit('. ');
-      _dispatchKeyAction(action: 'backspace', count: 1, sound: 'space', heavy: true);
+      _dispatchKeyAction(
+        action: 'backspace',
+        count: 1,
+        sound: 'space',
+        heavy: true,
+      );
       unawaited(widget.bridge.commitText('. '));
       _lastSpaceTap = null;
       _spaceInsertedProvisional = false;
-      if (_prefs.autoCaps && !_capsLock && _layer == KeyboardLayer.abc && !_shifted) {
+      if (_prefs.autoCaps &&
+          !_capsLock &&
+          _layer == KeyboardLayer.abc &&
+          !_shifted) {
         setState(() => _shifted = true);
       }
       return;
@@ -546,8 +839,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     if (_prefs.instantTranslate &&
         !_editorCtx.isPassword &&
         !_editorCtx.noSuggestions) {
-      final trMatch =
-          RegExp(r"([A-Za-z'’]+|[\u0621-\u064A]+)$").firstMatch(_shadowBeforeCursor);
+      final trMatch = RegExp(r"([A-Za-z'’]+|[\u0621-\u064A]+)$")
+          .firstMatch(_shadowBeforeCursor);
       if (trMatch != null) {
         final translated = translateWordOffline(trMatch.group(1)!);
         if (translated != null) {
@@ -565,13 +858,16 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         }
       }
     }
-    final tokenMatch = RegExp(r"([A-Za-z'’]+)$").firstMatch(_shadowBeforeCursor);
+    final tokenMatch = RegExp(r"([A-Za-z'’]+)$")
+        .firstMatch(_shadowBeforeCursor);
     if (_prefs.autoCorrectOnSpace &&
         !_editorCtx.isPassword &&
         !_editorCtx.noSuggestions &&
         tokenMatch != null) {
       final rawWord = tokenMatch.group(1)!;
-      final suggestion = PredictionEngine.autoCorrectSuggestion(_shadowBeforeCursor);
+      final suggestion = PredictionEngine.autoCorrectSuggestion(
+        _shadowBeforeCursor,
+      );
       if (suggestion != null && suggestion != rawWord) {
         final replaced = '$suggestion ';
         _applyShadowReplaceWord(replaced);
@@ -594,7 +890,12 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     _lastAutoCorrectRaw = null;
     _lastAutoCorrectReplaced = null;
     _applyShadowCommit(' ');
-    _dispatchKeyAction(action: 'commit', text: ' ', sound: 'space', heavy: true);
+    _dispatchKeyAction(
+      action: 'commit',
+      text: ' ',
+      sound: 'space',
+      heavy: true,
+    );
   }
 
   void _onPointerDown(PointerDownEvent e, double sx, double sy) {
@@ -634,64 +935,92 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     _longPressTimers[e.pointer]?.cancel();
     if (id == 'backspace') {
       _backspaceRepeatCount = 0;
-      _longPressTimers[e.pointer] = Timer(const Duration(milliseconds: 360), () {
-        if (!_pointerToKey.containsKey(e.pointer)) return;
-        _backspaceRepeatTimer?.cancel();
-        _backspaceRepeatTimer = Timer.periodic(const Duration(milliseconds: 60), (timer) {
-          if (!_pointerToKey.containsValue('backspace')) {
-            timer.cancel();
-            return;
-          }
-          _backspaceRepeatCount++;
-          if (_backspaceRepeatCount > 18 && _backspaceRepeatCount % 2 == 0) {
-            _applyShadowDeleteWord();
-            _dispatchKeyAction(action: 'deleteWord', sound: 'backspace');
-          } else {
-            _applyShadowBackspace(1);
-            _dispatchKeyAction(action: 'backspace', count: 1, sound: 'backspace');
-          }
-        });
-      });
+      _longPressTimers[e.pointer] = Timer(
+        const Duration(milliseconds: 360),
+        () {
+          if (!_pointerToKey.containsKey(e.pointer)) return;
+          _backspaceRepeatTimer?.cancel();
+          _backspaceRepeatTimer = Timer.periodic(
+            const Duration(milliseconds: 60),
+            (timer) {
+              if (!_pointerToKey.containsValue('backspace')) {
+                timer.cancel();
+                return;
+              }
+              _backspaceRepeatCount++;
+              if (_backspaceRepeatCount > 18 &&
+                  _backspaceRepeatCount % 2 == 0) {
+                _applyShadowDeleteWord();
+                _dispatchKeyAction(action: 'deleteWord', sound: 'backspace');
+              } else {
+                _applyShadowBackspace(1);
+                _dispatchKeyAction(
+                  action: 'backspace',
+                  count: 1,
+                  sound: 'backspace',
+                );
+              }
+            },
+          );
+        },
+      );
     } else if (id == 'shift' && _layer == KeyboardLayer.abc) {
-      _longPressTimers[e.pointer] = Timer(const Duration(milliseconds: 450), () {
-        if (!_pointerToKey.containsKey(e.pointer)) return;
-        _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode', heavy: true);
-        setState(() {
-          _capsLock = true;
-          _shifted = true;
-        });
-      });
+      _longPressTimers[e.pointer] = Timer(
+        const Duration(milliseconds: 450),
+        () {
+          if (!_pointerToKey.containsKey(e.pointer)) return;
+          _dispatchKeyAction(
+            action: 'feedbackOnly',
+            sound: 'mode',
+            heavy: true,
+          );
+          setState(() {
+            _capsLock = true;
+            _shifted = true;
+          });
+        },
+      );
     } else {
       final rawCh = _resolveKeyChar(id);
-      final alts = kAccentAlternates[rawCh.toUpperCase()] ?? kAccentAlternates[rawCh];
+      final alts =
+          kAccentAlternates[rawCh.toUpperCase()] ?? kAccentAlternates[rawCh];
       if (alts != null && alts.isNotEmpty) {
         final keyDef = kKeyDefs.firstWhere((k) => k.id == id);
-        _longPressTimers[e.pointer] = Timer(const Duration(milliseconds: 380), () {
-          if (!_pointerToKey.containsKey(e.pointer) || !mounted) return;
-          final formatted = alts.map((a) {
-            if (_layer == KeyboardLayer.abc && !(_shifted || _capsLock)) {
-              return a.toLowerCase();
-            }
-            return a;
-          }).toList();
-          _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
-          setState(() {
-            _accentOwnerKeyId = id;
-            _accentPointerId = e.pointer;
-            _accentOptions = formatted;
-            _accentSelectedIndex = 0;
-            _accentAnchorDesign = Offset(keyDef.x, keyDef.y);
-          });
-        });
+        _longPressTimers[e.pointer] = Timer(
+          const Duration(milliseconds: 380),
+          () {
+            if (!_pointerToKey.containsKey(e.pointer) || !mounted) return;
+            final formatted = alts.map((a) {
+              if (_layer == KeyboardLayer.abc && !(_shifted || _capsLock)) {
+                return a.toLowerCase();
+              }
+              return a;
+            }).toList();
+            _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
+            setState(() {
+              _accentOwnerKeyId = id;
+              _accentPointerId = e.pointer;
+              _accentOptions = formatted;
+              _accentSelectedIndex = 0;
+              _accentAnchorDesign = Offset(keyDef.x, keyDef.y);
+            });
+          },
+        );
       }
     }
   }
 
   void _onPointerMove(PointerMoveEvent e, double sx, double sy) {
     if (e.pointer == _chordPointerId) {
-      final designPos = Offset(e.localPosition.dx / sx, e.localPosition.dy / sy);
+      final designPos = Offset(
+        e.localPosition.dx / sx,
+        e.localPosition.dy / sy,
+      );
       final hitId = _physics.hitTest(designPos);
-      if (hitId != null && hitId != _chordKeyId && hitId != 'shift' && hitId != 'mode') {
+      if (hitId != null &&
+          hitId != _chordKeyId &&
+          hitId != 'shift' &&
+          hitId != 'mode') {
         if (hitId != _chordHoverKeyId) {
           if (_chordHoverKeyId != null) {
             _physics.releaseKey(_chordHoverKeyId!);
@@ -773,9 +1102,14 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       final designX = e.localPosition.dx / sx;
       const cellW = 86.0;
       final totalW = _accentOptions.length * cellW;
-      final startX = (_accentAnchorDesign.dx - totalW / 2)
-          .clamp(36.0, KeyboardMetrics.designWidth - totalW - 36.0);
-      final idx = ((designX - startX) / cellW).floor().clamp(0, _accentOptions.length - 1);
+      final startX = (_accentAnchorDesign.dx - totalW / 2).clamp(
+        36.0,
+        KeyboardMetrics.designWidth - totalW - 36.0,
+      );
+      final idx = ((designX - startX) / cellW).floor().clamp(
+        0,
+        _accentOptions.length - 1,
+      );
       if (idx != _accentSelectedIndex) {
         setState(() {
           _accentSelectedIndex = idx;
@@ -799,9 +1133,14 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       if (!cancelled && hoverId != null) {
         _executeKeyAction(hoverId);
         _physics.releaseKey(hoverId);
-        if (chordKey == 'mode' && originLayer != null && _layer != originLayer) {
+        if (chordKey == 'mode' &&
+            originLayer != null &&
+            _layer != originLayer) {
           setState(() => _layer = originLayer);
-        } else if (chordKey == 'shift' && _layer == KeyboardLayer.abc && !_capsLock && _shifted) {
+        } else if (chordKey == 'shift' &&
+            _layer == KeyboardLayer.abc &&
+            !_capsLock &&
+            _shifted) {
           setState(() => _shifted = false);
         }
       } else if (hoverId != null) {
@@ -824,7 +1163,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     }
 
     if (pointer == _accentPointerId) {
-      final chosen = (!cancelled && _accentSelectedIndex < _accentOptions.length)
+      final chosen =
+          (!cancelled && _accentSelectedIndex < _accentOptions.length)
           ? _accentOptions[_accentSelectedIndex]
           : null;
       setState(() {
@@ -850,7 +1190,11 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     }
   }
 
-  Future<void> _updatePref(String key, Object value, KeyboardPreferences updated) async {
+  Future<void> _updatePref(
+    String key,
+    Object value,
+    KeyboardPreferences updated,
+  ) async {
     setState(() {
       _prefs = updated;
       _physics.slowMo = updated.slowMo;
@@ -878,7 +1222,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
-    kArabicGeometry = _layer == KeyboardLayer.arabic || _layer == KeyboardLayer.arabicShift;
+    kArabicGeometry =
+        _layer == KeyboardLayer.arabic || _layer == KeyboardLayer.arabicShift;
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
@@ -908,7 +1253,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                       onPointerDown: (e) => _onPointerDown(e, sx, sy),
                       onPointerMove: (e) => _onPointerMove(e, sx, sy),
                       onPointerUp: (e) => _onPointerEnd(e.pointer),
-                      onPointerCancel: (e) => _onPointerEnd(e.pointer, cancelled: true),
+                      onPointerCancel: (e) =>
+                          _onPointerEnd(e.pointer, cancelled: true),
                       child: CustomPaint(
                         isComplex: true,
                         willChange: true,
@@ -920,7 +1266,6 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                           shifted: _shifted,
                           capsLock: _capsLock,
                           actionLabel: _editorCtx.actionLabel,
-                          mechanismView: _prefs.viewMode,
                           darkMode: _prefs.darkMode,
                         ),
                       ),
@@ -941,7 +1286,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
-                            _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
+                            _dispatchKeyAction(
+                              action: 'feedbackOnly',
+                              sound: 'mode',
+                            );
                             setState(() {
                               _quickMenuOpen = !_quickMenuOpen;
                               _emojiOpen = false;
@@ -971,18 +1319,30 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                               return Row(
                                 children: [
                                   Expanded(
-                                    child: _buildPredSlot(predictions.items[0],
-                                        predictions.highlightIndex == 0, u, sy),
+                                    child: _buildPredSlot(
+                                      predictions.items[0],
+                                      predictions.highlightIndex == 0,
+                                      u,
+                                      sy,
+                                    ),
                                   ),
                                   _buildPredDivider(u, sy),
                                   Expanded(
-                                    child: _buildPredSlot(predictions.items[1],
-                                        predictions.highlightIndex == 1, u, sy),
+                                    child: _buildPredSlot(
+                                      predictions.items[1],
+                                      predictions.highlightIndex == 1,
+                                      u,
+                                      sy,
+                                    ),
                                   ),
                                   _buildPredDivider(u, sy),
                                   Expanded(
-                                    child: _buildPredSlot(predictions.items[2],
-                                        predictions.highlightIndex == 2, u, sy),
+                                    child: _buildPredSlot(
+                                      predictions.items[2],
+                                      predictions.highlightIndex == 2,
+                                      u,
+                                      sy,
+                                    ),
                                   ),
                                 ],
                               );
@@ -1007,7 +1367,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
+                        _dispatchKeyAction(
+                          action: 'feedbackOnly',
+                          sound: 'mode',
+                        );
                         final next = !_prefs.arabicLanguage;
                         setState(() {
                           _layer = next
@@ -1016,8 +1379,13 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                           _shifted = false;
                           _capsLock = false;
                         });
-                        unawaited(_updatePref('arabicLanguage', next,
-                            _prefs.copyWith(arabicLanguage: next)));
+                        unawaited(
+                          _updatePref(
+                            'arabicLanguage',
+                            next,
+                            _prefs.copyWith(arabicLanguage: next),
+                          ),
+                        );
                       },
                       child: Container(
                         width: 64 * u,
@@ -1026,13 +1394,15 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                           shape: BoxShape.circle,
                           color: const Color(0xFFD61C33),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              width: 2.5 * u),
+                            color: Colors.white.withValues(alpha: 0.85),
+                            width: 2.5 * u,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.28),
-                                blurRadius: 10 * u,
-                                offset: Offset(0, 4 * u)),
+                              color: Colors.black.withValues(alpha: 0.28),
+                              blurRadius: 10 * u,
+                              offset: Offset(0, 4 * u),
+                            ),
                           ],
                         ),
                         alignment: Alignment.center,
@@ -1058,10 +1428,18 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
+                        _dispatchKeyAction(
+                          action: 'feedbackOnly',
+                          sound: 'mode',
+                        );
                         final next = !_prefs.decorativeFont;
-                        unawaited(_updatePref('decorativeFont', next,
-                            _prefs.copyWith(decorativeFont: next)));
+                        unawaited(
+                          _updatePref(
+                            'decorativeFont',
+                            next,
+                            _prefs.copyWith(decorativeFont: next),
+                          ),
+                        );
                       },
                       child: Container(
                         width: 64 * u,
@@ -1072,15 +1450,17 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                               ? const Color(0xFFFFC400)
                               : const Color(0xFFF5C542).withValues(alpha: 0.55),
                           border: Border.all(
-                              color: _prefs.decorativeFont
-                                  ? const Color(0xFF20222A)
-                                  : Colors.white.withValues(alpha: 0.85),
-                              width: (_prefs.decorativeFont ? 4.0 : 2.5) * u),
+                            color: _prefs.decorativeFont
+                                ? const Color(0xFF20222A)
+                                : Colors.white.withValues(alpha: 0.85),
+                            width: (_prefs.decorativeFont ? 4.0 : 2.5) * u,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.28),
-                                blurRadius: 10 * u,
-                                offset: Offset(0, 4 * u)),
+                              color: Colors.black.withValues(alpha: 0.28),
+                              blurRadius: 10 * u,
+                              offset: Offset(0, 4 * u),
+                            ),
                           ],
                         ),
                         alignment: Alignment.center,
@@ -1130,9 +1510,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                                 _lastCommitWasPredictionSpace = false;
                                 _applyShadowCommit(outCh);
                                 _dispatchKeyAction(
-                                    action: 'commit',
-                                    text: outCh,
-                                    sound: 'key');
+                                  action: 'commit',
+                                  text: outCh,
+                                  sound: 'key',
+                                );
                               },
                               child: AnimatedScale(
                                 scale: _extraArabicPressed == ch ? 0.88 : 1.0,
@@ -1145,14 +1526,17 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                                     shape: BoxShape.circle,
                                     color: const Color(0xFFF7F1E3),
                                     border: Border.all(
-                                        color: const Color(0xFF9AA0AE),
-                                        width: 3 * u),
+                                      color: const Color(0xFF9AA0AE),
+                                      width: 3 * u,
+                                    ),
                                     boxShadow: [
                                       BoxShadow(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.28),
-                                          blurRadius: 10 * u,
-                                          offset: Offset(0, 4 * u)),
+                                        color: Colors.black.withValues(
+                                          alpha: 0.28,
+                                        ),
+                                        blurRadius: 10 * u,
+                                        offset: Offset(0, 4 * u),
+                                      ),
                                     ],
                                   ),
                                   alignment: Alignment.center,
@@ -1236,8 +1620,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
               _lastAutoCorrectReplaced = null;
               _lastCommitWasPredictionSpace = true;
               PredictionEngine.learnWord(raw);
-              final hasPartial =
-                  RegExp(r"[A-Za-z'’]+$").hasMatch(_shadowBeforeCursor);
+              final hasPartial = RegExp(r"[A-Za-z'’]+$")
+                  .hasMatch(_shadowBeforeCursor);
               if (hasPartial) {
                 _applyShadowReplaceWord('$raw ');
                 _dispatchKeyAction(
@@ -1275,7 +1659,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
           style: TextStyle(
             fontSize: 46 * u,
             fontWeight: highlighted ? FontWeight.w500 : FontWeight.w400,
-            color: highlighted ? const Color(0xFF1F2127) : const Color(0xFF2C2E36),
+            color: highlighted
+                ? const Color(0xFF1F2127)
+                : const Color(0xFF2C2E36),
             letterSpacing: -0.2 * u,
           ),
         ),
@@ -1288,9 +1674,14 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     final cellH = 112.0 * sy;
     final totalW = _accentOptions.length * cellW + 16 * u;
     final anchorX = _accentAnchorDesign.dx * u;
-    final left = (anchorX - totalW / 2)
-        .clamp(24 * u, KeyboardMetrics.designWidth * u - totalW - 24 * u);
-    final top = (_accentAnchorDesign.dy * sy - 190 * sy).clamp(16 * sy, 700 * sy);
+    final left = (anchorX - totalW / 2).clamp(
+      24 * u,
+      KeyboardMetrics.designWidth * u - totalW - 24 * u,
+    );
+    final top = (_accentAnchorDesign.dy * sy - 190 * sy).clamp(
+      16 * sy,
+      700 * sy,
+    );
 
     return Positioned(
       left: left,
@@ -1340,7 +1731,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
 
   Widget _buildEmojiDrawer(double u, double sy) {
     final activeCategory = _emojiCategories[_emojiCategoryIndex];
-    final items = _emojiCategoryIndex == 0 ? _recentEmojis : activeCategory.items;
+    final items = _emojiCategoryIndex == 0
+        ? _recentEmojis
+        : activeCategory.items;
 
     return Positioned(
       left: 36 * u,
@@ -1352,7 +1745,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         decoration: BoxDecoration(
           color: const Color(0xFFE2E3EC).withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(44 * u),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.75), width: 1.2),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.75),
+            width: 1.2,
+          ),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF141826).withValues(alpha: 0.22),
@@ -1409,22 +1805,35 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         _emojiBkspTimer = null;
                       },
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 22 * u, vertical: 10 * sy),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 22 * u,
+                          vertical: 10 * sy,
+                        ),
                         margin: EdgeInsets.only(right: 14 * u),
                         decoration: BoxDecoration(
                           color: const Color(0xFFD61C33),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: Icon(Icons.backspace_outlined, size: 38 * u, color: Colors.white),
+                        child: Icon(
+                          Icons.backspace_outlined,
+                          size: 38 * u,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                     GestureDetector(
                       onTap: () {
-                        _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
+                        _dispatchKeyAction(
+                          action: 'feedbackOnly',
+                          sound: 'mode',
+                        );
                         setState(() => _emojiOpen = false);
                       },
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 24 * u, vertical: 10 * sy),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 24 * u,
+                          vertical: 10 * sy,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(999),
@@ -1455,7 +1864,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                   return GestureDetector(
                     onTap: () => setState(() => _emojiCategoryIndex = idx),
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 24 * u, vertical: 8 * sy),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 24 * u,
+                        vertical: 8 * sy,
+                      ),
                       decoration: BoxDecoration(
                         color: selected
                             ? const Color(0xFF20222A)
@@ -1468,7 +1880,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         style: TextStyle(
                           fontSize: 28 * u,
                           fontWeight: FontWeight.w600,
-                          color: selected ? Colors.white : const Color(0xFF2E313A),
+                          color: selected
+                              ? Colors.white
+                              : const Color(0xFF2E313A),
                         ),
                       ),
                     ),
@@ -1503,12 +1917,19 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                             _lastAutoCorrectReplaced = null;
                             _lastCommitWasPredictionSpace = false;
                             _applyShadowCommit(em);
-                            _dispatchKeyAction(action: 'commit', text: em, sound: 'key');
+                            _dispatchKeyAction(
+                              action: 'commit',
+                              text: em,
+                              sound: 'key',
+                            );
                             setState(() {
                               _recentEmojis.remove(em);
                               _recentEmojis.insert(0, em);
                               if (_recentEmojis.length > 35) {
-                                _recentEmojis.removeRange(35, _recentEmojis.length);
+                                _recentEmojis.removeRange(
+                                  35,
+                                  _recentEmojis.length,
+                                );
                               }
                             });
                           },
@@ -1529,9 +1950,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       ? const []
       : _prefs.pinnedClipboard.split('\u0001');
   List<String> get _displayClips => [
-        ..._pinnedClips,
-        ..._clipboardItems.where((c) => !_pinnedClips.contains(c)),
-      ];
+    ..._pinnedClips,
+    ..._clipboardItems.where((c) => !_pinnedClips.contains(c)),
+  ];
   void _togglePinClip(String clip) {
     final pins = [..._pinnedClips];
     if (pins.contains(clip)) {
@@ -1540,8 +1961,13 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       pins.insert(0, clip);
     }
     final joined = pins.join('\u0001');
-    unawaited(_updatePref(
-        'pinnedClipboard', joined, _prefs.copyWith(pinnedClipboard: joined)));
+    unawaited(
+      _updatePref(
+        'pinnedClipboard',
+        joined,
+        _prefs.copyWith(pinnedClipboard: joined),
+      ),
+    );
   }
 
   Widget _buildClipboardDrawer(double u, double sy) {
@@ -1555,7 +1981,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         decoration: BoxDecoration(
           color: const Color(0xFFE6E7F0).withValues(alpha: 0.97),
           borderRadius: BorderRadius.circular(44 * u),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.8), width: 1.2),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.8),
+            width: 1.2,
+          ),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF141826).withValues(alpha: 0.22),
@@ -1596,10 +2025,14 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                           setState(() => _clipboardItems = const []);
                         },
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 22 * u, vertical: 10 * sy),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 22 * u,
+                            vertical: 10 * sy,
+                          ),
                           margin: EdgeInsets.only(right: 12 * u),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD61C33).withValues(alpha: 0.14),
+                            color: const Color(0xFFD61C33)
+                                .withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
@@ -1615,7 +2048,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                     GestureDetector(
                       onTap: () => setState(() => _clipboardOpen = false),
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 24 * u, vertical: 10 * sy),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 24 * u,
+                          vertical: 10 * sy,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(999),
@@ -1662,18 +2098,30 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                             final b = widget.bridge;
                             if (b is ClipboardCapableBridge) {
                               unawaited(b.pasteText(text: clip));
-                              _dispatchKeyAction(action: 'feedbackOnly', sound: 'key');
+                              _dispatchKeyAction(
+                                action: 'feedbackOnly',
+                                sound: 'key',
+                              );
                             } else {
-                              _dispatchKeyAction(action: 'commit', text: clip, sound: 'key');
+                              _dispatchKeyAction(
+                                action: 'commit',
+                                text: clip,
+                                sound: 'key',
+                              );
                             }
                             setState(() => _clipboardOpen = false);
                           },
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 24 * u, vertical: 18 * sy),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 24 * u,
+                              vertical: 18 * sy,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.85),
                               borderRadius: BorderRadius.circular(24 * u),
-                              border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                              border: Border.all(
+                                color: Colors.black.withValues(alpha: 0.08),
+                              ),
                             ),
                             child: Text(
                               isPinned ? '📌 $clip' : clip,
@@ -1706,7 +2154,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         decoration: BoxDecoration(
           color: const Color(0xFFE6E7F0).withValues(alpha: 0.97),
           borderRadius: BorderRadius.circular(44 * u),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.8), width: 1.2),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.8),
+            width: 1.2,
+          ),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF141826).withValues(alpha: 0.22),
@@ -1737,7 +2188,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                 GestureDetector(
                   onTap: () => setState(() => _quickMenuOpen = false),
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 24 * u, vertical: 10 * sy),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24 * u,
+                      vertical: 10 * sy,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(999),
@@ -1765,14 +2219,21 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                   _quickTile(
                     u,
                     sy,
-                    icon: _prefs.soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                    icon: _prefs.soundEnabled
+                        ? Icons.volume_up_rounded
+                        : Icons.volume_off_rounded,
                     title: 'Typewriter Sound',
                     subtitle: _prefs.soundEnabled ? 'Bell & Clack On' : 'Muted',
                     active: _prefs.soundEnabled,
                     onTap: () {
                       final next = !_prefs.soundEnabled;
-                      _updatePref('soundEnabled', next, _prefs.copyWith(soundEnabled: next));
-                      if (next) widget.bridge.playSound('key', _prefs.soundVolume);
+                      _updatePref(
+                        'soundEnabled',
+                        next,
+                        _prefs.copyWith(soundEnabled: next),
+                      );
+                      if (next)
+                        widget.bridge.playSound('key', _prefs.soundVolume);
                     },
                   ),
                   _quickTile(
@@ -1782,12 +2243,19 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                     title: 'Haptic Tactility',
                     subtitle: _prefs.hapticsLevel == 0
                         ? 'Off'
-                        : (_prefs.hapticsLevel == 1 ? 'Crisp' : 'Heavy Mechanical'),
+                        : (_prefs.hapticsLevel == 1
+                              ? 'Crisp'
+                              : 'Heavy Mechanical'),
                     active: _prefs.hapticsLevel > 0,
                     onTap: () {
                       final next = (_prefs.hapticsLevel + 1) % 3;
-                      _updatePref('hapticsLevel', next, _prefs.copyWith(hapticsLevel: next));
-                      if (next > 0) widget.bridge.hapticTick(next, heavy: next == 2);
+                      _updatePref(
+                        'hapticsLevel',
+                        next,
+                        _prefs.copyWith(hapticsLevel: next),
+                      );
+                      if (next > 0)
+                        widget.bridge.hapticTick(next, heavy: next == 2);
                     },
                   ),
                   _quickTile(
@@ -1795,7 +2263,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                     sy,
                     icon: Icons.auto_awesome_rounded,
                     title: 'Predictions',
-                    subtitle: _prefs.predictionsEnabled ? 'Bar Enabled' : 'Hidden',
+                    subtitle: _prefs.predictionsEnabled
+                        ? 'Bar Enabled'
+                        : 'Hidden',
                     active: _prefs.predictionsEnabled,
                     onTap: () {
                       final next = !_prefs.predictionsEnabled;
@@ -1809,33 +2279,19 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                   _quickTile(
                     u,
                     sy,
-                    icon: Icons.precision_manufacturing_rounded,
-                    title: 'Mechanism View',
-                    subtitle: switch (_prefs.viewMode) {
-                      MechanismView.classic => 'Classic Opaque',
-                      MechanismView.crystal => 'Crystal Glass',
-                      MechanismView.blueprint => 'Blueprint Cutaway',
-                    },
-                    active: _prefs.mechanismView != 0,
-                    onTap: () {
-                      final next = (_prefs.mechanismView + 1) % 3;
-                      _updatePref(
-                        'mechanismView',
-                        next,
-                        _prefs.copyWith(mechanismView: next),
-                      );
-                    },
-                  ),
-                  _quickTile(
-                    u,
-                    sy,
                     icon: Icons.slow_motion_video_rounded,
                     title: 'Slow-Mo Physics',
-                    subtitle: _prefs.slowMo ? '0.25× Inspection' : 'Real-Time 1.0×',
+                    subtitle: _prefs.slowMo
+                        ? '0.25× Inspection'
+                        : 'Real-Time 1.0×',
                     active: _prefs.slowMo,
                     onTap: () {
                       final next = !_prefs.slowMo;
-                      _updatePref('slowMo', next, _prefs.copyWith(slowMo: next));
+                      _updatePref(
+                        'slowMo',
+                        next,
+                        _prefs.copyWith(slowMo: next),
+                      );
                     },
                   ),
                   _quickTile(
@@ -1843,7 +2299,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                     sy,
                     icon: Icons.space_bar_rounded,
                     title: 'Space Trackpad',
-                    subtitle: _prefs.spacebarTrackpad ? 'Slide Cursor On' : 'Off',
+                    subtitle: _prefs.spacebarTrackpad
+                        ? 'Slide Cursor On'
+                        : 'Off',
                     active: _prefs.spacebarTrackpad,
                     onTap: () {
                       final next = !_prefs.spacebarTrackpad;
@@ -1936,10 +2394,14 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 24 * u, vertical: 14 * sy),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF20222A) : Colors.white.withValues(alpha: 0.78),
+          color: active
+              ? const Color(0xFF20222A)
+              : Colors.white.withValues(alpha: 0.78),
           borderRadius: BorderRadius.circular(26 * u),
           border: Border.all(
-            color: active ? const Color(0xFF20222A) : Colors.black.withValues(alpha: 0.08),
+            color: active
+                ? const Color(0xFF20222A)
+                : Colors.black.withValues(alpha: 0.08),
           ),
         ),
         child: Row(

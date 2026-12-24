@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'keyboard_geometry.dart';
 
 class KeyboardPreferences {
   final bool soundEnabled;
@@ -11,7 +10,6 @@ class KeyboardPreferences {
   final bool spacebarTrackpad;
   final bool doubleSpacePeriod;
   final bool slowMo;
-  final int mechanismView; // 0: classic, 1: crystal, 2: blueprint
   final bool darkMode;
   final bool arabicLanguage;
   final bool decorativeFont;
@@ -28,15 +26,12 @@ class KeyboardPreferences {
     this.spacebarTrackpad = true,
     this.doubleSpacePeriod = true,
     this.slowMo = false,
-    this.mechanismView = 0,
     this.darkMode = false,
     this.arabicLanguage = false,
     this.decorativeFont = false,
     this.instantTranslate = false,
     this.pinnedClipboard = '',
   });
-
-  MechanismView get viewMode => MechanismView.values[mechanismView.clamp(0, 2)];
 
   factory KeyboardPreferences.fromMap(Map<dynamic, dynamic> map) {
     return KeyboardPreferences(
@@ -49,7 +44,6 @@ class KeyboardPreferences {
       spacebarTrackpad: (map['spacebarTrackpad'] as bool?) ?? true,
       doubleSpacePeriod: (map['doubleSpacePeriod'] as bool?) ?? true,
       slowMo: (map['slowMo'] as bool?) ?? false,
-      mechanismView: ((map['mechanismView'] as int?) ?? 0).clamp(0, 2),
       darkMode: (map['darkMode'] as bool?) ?? false,
       arabicLanguage: (map['arabicLanguage'] as bool?) ?? false,
       decorativeFont: (map['decorativeFont'] as bool?) ?? false,
@@ -68,7 +62,6 @@ class KeyboardPreferences {
     bool? spacebarTrackpad,
     bool? doubleSpacePeriod,
     bool? slowMo,
-    int? mechanismView,
     bool? darkMode,
     bool? arabicLanguage,
     bool? decorativeFont,
@@ -85,7 +78,6 @@ class KeyboardPreferences {
       spacebarTrackpad: spacebarTrackpad ?? this.spacebarTrackpad,
       doubleSpacePeriod: doubleSpacePeriod ?? this.doubleSpacePeriod,
       slowMo: slowMo ?? this.slowMo,
-      mechanismView: mechanismView ?? this.mechanismView,
       darkMode: darkMode ?? this.darkMode,
       arabicLanguage: arabicLanguage ?? this.arabicLanguage,
       decorativeFont: decorativeFont ?? this.decorativeFont,
@@ -161,7 +153,9 @@ abstract interface class ClipboardCapableBridge implements KeyboardBridge {
 
 /// Real Android InputMethodService MethodChannel bridge.
 class AndroidImeBridge implements KeyboardBridge, ClipboardCapableBridge {
-  static const MethodChannel _channel = MethodChannel('com.typewriter.keyboard/ime');
+  static const MethodChannel _channel = MethodChannel(
+    'com.typewriter.keyboard/ime',
+  );
 
   void setCallbacks({
     required void Function(EditorContextState ctx) onEditorContext,
@@ -172,11 +166,16 @@ class AndroidImeBridge implements KeyboardBridge, ClipboardCapableBridge {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'onEditorContext' && call.arguments is Map) {
         onEditorContext(EditorContextState.fromMap(call.arguments as Map));
-      } else if (call.method == 'onPreferencesUpdated' && call.arguments is Map) {
-        onPreferencesUpdated(KeyboardPreferences.fromMap(call.arguments as Map));
-      } else if (call.method == 'onVisibilityChanged' && call.arguments is bool) {
+      } else if (call.method == 'onPreferencesUpdated' &&
+          call.arguments is Map) {
+        onPreferencesUpdated(
+          KeyboardPreferences.fromMap(call.arguments as Map),
+        );
+      } else if (call.method == 'onVisibilityChanged' &&
+          call.arguments is bool) {
         onVisibilityChanged?.call(call.arguments as bool);
-      } else if (call.method == 'onBottomInsetChanged' && call.arguments is num) {
+      } else if (call.method == 'onBottomInsetChanged' &&
+          call.arguments is num) {
         onBottomInsetChanged?.call((call.arguments as num).toDouble());
       }
     });
@@ -197,18 +196,17 @@ class AndroidImeBridge implements KeyboardBridge, ClipboardCapableBridge {
     double volume = 0.85,
     int hapticsLevel = 1,
     bool heavy = false,
-  }) =>
-      _channel.invokeMethod('keyAction', {
-        'action': action,
-        'text': text,
-        'count': count,
-        'delta': delta,
-        'sound': sound,
-        'playSound': playSound,
-        'volume': volume,
-        'hapticsLevel': hapticsLevel,
-        'heavy': heavy,
-      });
+  }) => _channel.invokeMethod('keyAction', {
+    'action': action,
+    'text': text,
+    'count': count,
+    'delta': delta,
+    'sound': sound,
+    'playSound': playSound,
+    'volume': volume,
+    'hapticsLevel': hapticsLevel,
+    'heavy': heavy,
+  });
 
   @override
   Future<void> commitText(String text) =>
@@ -253,7 +251,9 @@ class AndroidImeBridge implements KeyboardBridge, ClipboardCapableBridge {
 
   @override
   Future<KeyboardPreferences> getPreferences() async {
-    final map = await _channel.invokeMapMethod<dynamic, dynamic>('getPreferences');
+    final map = await _channel.invokeMapMethod<dynamic, dynamic>(
+      'getPreferences',
+    );
     return KeyboardPreferences.fromMap(map ?? const {});
   }
 
@@ -281,7 +281,10 @@ class AndroidImeBridge implements KeyboardBridge, ClipboardCapableBridge {
   @override
   Future<void> pasteText({String? text}) async {
     try {
-      await _channel.invokeMethod('pasteText', text == null ? const {} : {'text': text});
+      await _channel.invokeMethod(
+        'pasteText',
+        text == null ? const {} : {'text': text},
+      );
     } catch (_) {}
   }
 
@@ -295,11 +298,15 @@ class AndroidImeBridge implements KeyboardBridge, ClipboardCapableBridge {
 
 /// Companion App MethodChannel bridge for IME setup status and audio/prefs testing.
 class CompanionAppBridge {
-  static const MethodChannel _channel = MethodChannel('com.typewriter.keyboard/app');
+  static const MethodChannel _channel = MethodChannel(
+    'com.typewriter.keyboard/app',
+  );
 
   static Future<({bool isEnabled, bool isSelected})> getImeStatus() async {
     try {
-      final map = await _channel.invokeMapMethod<dynamic, dynamic>('getImeStatus');
+      final map = await _channel.invokeMapMethod<dynamic, dynamic>(
+        'getImeStatus',
+      );
       return (
         isEnabled: (map?['isEnabled'] as bool?) ?? false,
         isSelected: (map?['isSelected'] as bool?) ?? false,
@@ -319,7 +326,9 @@ class CompanionAppBridge {
 
   static Future<KeyboardPreferences> getPreferences() async {
     try {
-      final map = await _channel.invokeMapMethod<dynamic, dynamic>('getPreferences');
+      final map = await _channel.invokeMapMethod<dynamic, dynamic>(
+        'getPreferences',
+      );
       return KeyboardPreferences.fromMap(map ?? const {});
     } catch (_) {
       return const KeyboardPreferences();
@@ -332,13 +341,19 @@ class CompanionAppBridge {
 
   static Future<void> playSound(String type, double volume) async {
     try {
-      await _channel.invokeMethod('playSound', {'type': type, 'volume': volume});
+      await _channel.invokeMethod('playSound', {
+        'type': type,
+        'volume': volume,
+      });
     } catch (_) {}
   }
 
   static Future<void> hapticTick(int level, {bool heavy = false}) async {
     try {
-      await _channel.invokeMethod('hapticTick', {'level': level, 'heavy': heavy});
+      await _channel.invokeMethod('hapticTick', {
+        'level': level,
+        'heavy': heavy,
+      });
     } catch (_) {}
   }
 }

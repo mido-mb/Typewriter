@@ -1,13 +1,15 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
+
 import 'keyboard_bake_cache.dart';
 import 'keyboard_geometry.dart';
 import 'keyboard_physics.dart';
 
 /// Photorealistic 60/120 FPS Studio 3D Typewriter CustomPainter.
-/// Supports three live visual layers ([MechanismView.classic], [MechanismView.crystal],
-/// and [MechanismView.blueprint]) over the full steel undercarriage chassis.
+/// Supports three live visual layers ([MechanismView.classic], [MechanismView.classic],
+/// and [MechanismView.classic]) over the full steel undercarriage chassis.
 class TypewriterKeyboardPainter extends CustomPainter {
   final KeyboardPhysicsController physics;
   final KeyboardBakeCache cache;
@@ -16,7 +18,6 @@ class TypewriterKeyboardPainter extends CustomPainter {
   final bool shifted;
   final bool capsLock;
   final String actionLabel;
-  final MechanismView mechanismView;
   final bool darkMode;
 
   TypewriterKeyboardPainter({
@@ -27,7 +28,6 @@ class TypewriterKeyboardPainter extends CustomPainter {
     required this.shifted,
     required this.capsLock,
     this.actionLabel = 'newline',
-    this.mechanismView = MechanismView.classic,
     this.darkMode = false,
   }) : super(repaint: physics);
 
@@ -36,7 +36,7 @@ class TypewriterKeyboardPainter extends CustomPainter {
 
   static final Paint _imgPaint = Paint()..filterQuality = FilterQuality.low;
 
-  // Front highlight plane: satin machined gunmetal steel bevels (matching blueprint cut_top_slots.png)
+  // Front highlight plane: satin machined gunmetal steel bevels (matching classic cut_top_slots.png)
   static final ui.Shader _rodShader = ui.Gradient.linear(
     const Offset(-7.0, 0),
     const Offset(7.0, 0),
@@ -68,11 +68,14 @@ class TypewriterKeyboardPainter extends CustomPainter {
     const [0.0, 0.18, 0.33, 0.54, 0.80, 1.0],
   );
 
-  static final Paint _fastSoftShadow1 = Paint()..color = const Color(0x180C0E14);
-  static final Paint _fastSoftShadow2 = Paint()..color = const Color(0x260C0E14);
-  static final Paint _fastSoftShadow3 = Paint()..color = const Color(0x36080A0F);
+  static final Paint _fastSoftShadow1 = Paint()
+    ..color = const Color(0x180C0E14);
+  static final Paint _fastSoftShadow2 = Paint()
+    ..color = const Color(0x260C0E14);
+  static final Paint _fastSoftShadow3 = Paint()
+    ..color = const Color(0x36080A0F);
 
-  // Per-slot mechanical termination Y matching blueprint cut_top_slots.png & cut_center_rings.png:
+  // Per-slot mechanical termination Y matching classic cut_top_slots.png & cut_center_rings.png:
   // Paired yokes (1-2, 4, 7-8, 9, 10-11, 14-15) terminate at Row 1/2 clevis pivot axles (y~486);
   // long structural guide bars run down to Row 3/4.
   static const List<double> _slotEndY = [
@@ -95,11 +98,11 @@ class TypewriterKeyboardPainter extends CustomPainter {
     760.0, // 16: long right center bar down to Return cradle
   ];
 
-  // Blueprint Row 3 gimbal style: true = wide 270 wrap, false = top/bottom split C-arc.
+  // Classic Row 3 gimbal style: true = wide 270 wrap, false = top/bottom split C-arc.
   // Negative scaleX mirrors the open-right wide wrap into open-left for B/N/M.
   static const Map<String, double> _wideGimbalScaleX = {
-    'r3_0': 1.0,  // Z: open right
-    'r3_1': 1.0,  // X: open right
+    'r3_0': 1.0, // Z: open right
+    'r3_1': 1.0, // X: open right
     'r3_4': -1.0, // B: open left
     'r3_5': -1.0, // N: open left
     'r3_6': -1.0, // M: open left
@@ -141,10 +144,9 @@ class TypewriterKeyboardPainter extends CustomPainter {
     }
     canvas.scale(scaleX, scaleY);
 
-    // 2. Keybed shadow wells (classic & crystal modes only; blueprint uses clean bright studio ground)
-    if (mechanismView != MechanismView.blueprint) {
-      _drawKeybedWells(canvas);
-    }
+    // 2. Keybed shadow wells (classic & classic modes only; classic uses clean bright studio ground)
+
+    _drawKeybedWells(canvas);
 
     // 3. 17 Chamfered steel typebars + active slot hollow chrome rocker carriage
     _drawTopTypebars(canvas);
@@ -159,8 +161,8 @@ class TypewriterKeyboardPainter extends CustomPainter {
     // 6. Spacebar torsion crossbar, 12-turn twin coil springs, L-flange ears, 5-wrap hubs & 4 feet
     _drawSpacebarMechanics(canvas);
 
-    // 7. Keycaps (or crisp blueprint etched legend tags)
-    _drawKeycapsOrBlueprintLegends(canvas);
+    // 7. Keycaps (or crisp classic etched legend tags)
+    _drawKeycaps(canvas);
 
     // 8. Concentric top studio specular rim highlight fading softly down the sides
     final rimPaint = Paint()
@@ -189,13 +191,16 @@ class TypewriterKeyboardPainter extends CustomPainter {
   }
 
   void _drawDeck(Canvas canvas, Size size) {
-    final deckImg = mechanismView == MechanismView.blueprint
-        ? (cache.blueprintDeckImage ?? cache.deckImage)
-        : cache.deckImage;
+    final deckImg = cache.deckImage;
     if (deckImg != null) {
       canvas.drawImageRect(
         deckImg,
-        Rect.fromLTWH(0, 0, deckImg.width.toDouble(), deckImg.height.toDouble()),
+        Rect.fromLTWH(
+          0,
+          0,
+          deckImg.width.toDouble(),
+          deckImg.height.toDouble(),
+        ),
         Offset.zero & size,
         _imgPaint,
       );
@@ -264,12 +269,14 @@ class TypewriterKeyboardPainter extends CustomPainter {
       if (img != null) {
         final dst = bounds.shift(Offset(cx + dx, barTop));
         c.save();
-        c.clipRect(Rect.fromLTRB(
-          cx - 28.0,
-          KeyboardMetrics.slotY + 1.0,
-          cx + 30.0,
-          endY,
-        ));
+        c.clipRect(
+          Rect.fromLTRB(
+            cx - 28.0,
+            KeyboardMetrics.slotY + 1.0,
+            cx + 30.0,
+            endY,
+          ),
+        );
         c.drawImageRect(
           img,
           Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
@@ -279,16 +286,23 @@ class TypewriterKeyboardPainter extends CustomPainter {
         c.restore();
 
         if (kick > 0.025) {
-          final slotBotLimit = KeyboardMetrics.slotY + KeyboardMetrics.slotH - 4.0;
+          final slotBotLimit =
+              KeyboardMetrics.slotY + KeyboardMetrics.slotH - 4.0;
           final pitBottom = math.min(barTop + 5.0, slotBotLimit);
           if (pitBottom > KeyboardMetrics.slotY + 2.0) {
             final pitAlpha = (kick * 0.98).clamp(0.0, 0.98);
             c.drawRRect(
               RRect.fromRectAndRadius(
-                Rect.fromLTRB(cx - 10.2, KeyboardMetrics.slotY + 1.5, cx + 10.2, pitBottom),
+                Rect.fromLTRB(
+                  cx - 10.2,
+                  KeyboardMetrics.slotY + 1.5,
+                  cx + 10.2,
+                  pitBottom,
+                ),
                 const Radius.circular(5.0),
               ),
-              Paint()..color = const Color(0xFF020306).withValues(alpha: pitAlpha),
+              Paint()
+                ..color = const Color(0xFF020306).withValues(alpha: pitAlpha),
             );
 
             // Fixed upper cross-pivot pin anchored in the CNC slot cheeks
@@ -296,7 +310,11 @@ class TypewriterKeyboardPainter extends CustomPainter {
             final pinY = KeyboardMetrics.slotY + 7.2;
             c.drawRRect(
               RRect.fromRectAndRadius(
-                Rect.fromCenter(center: Offset(cx, pinY), width: 17.0, height: 4.2),
+                Rect.fromCenter(
+                  center: Offset(cx, pinY),
+                  width: 17.0,
+                  height: 4.2,
+                ),
                 const Radius.circular(2.1),
               ),
               Paint()
@@ -314,7 +332,10 @@ class TypewriterKeyboardPainter extends CustomPainter {
 
             // Articulated 3D Curved Typebar Striker Hood + Twin Fork Rails swinging forward out of slot
             final yokeTop = KeyboardMetrics.slotY + 5.2;
-            final railBottom = (pitBottom + 3.0).clamp(yokeTop + 6.0, slotBotLimit + 1.0);
+            final railBottom = (pitBottom + 3.0).clamp(
+              yokeTop + 6.0,
+              slotBotLimit + 1.0,
+            );
             final hoodH = math.min(7.5, (railBottom - yokeTop) * 0.42);
             final specPos = (0.28 + kick * 0.34).clamp(0.18, 0.78);
             final railShader = ui.Gradient.linear(
@@ -365,10 +386,17 @@ class TypewriterKeyboardPainter extends CustomPainter {
             // Pitch-black hollow cam throat between rails
             c.drawRRect(
               RRect.fromRectAndRadius(
-                Rect.fromLTRB(cx - 3.3, yokeTop + hoodH - 0.5, cx + 3.3, railBottom - 1.0),
+                Rect.fromLTRB(
+                  cx - 3.3,
+                  yokeTop + hoodH - 0.5,
+                  cx + 3.3,
+                  railBottom - 1.0,
+                ),
                 const Radius.circular(1.4),
               ),
-              Paint()..color = const Color(0xFF040508).withValues(alpha: forkAlpha * 0.96),
+              Paint()
+                ..color = const Color(0xFF040508)
+                    .withValues(alpha: forkAlpha * 0.96),
             );
           }
 
@@ -378,7 +406,9 @@ class TypewriterKeyboardPainter extends CustomPainter {
               Rect.fromLTWH(cx + dx - 11.2, barTop - 1.0, 15.2, 26.0),
               const Radius.circular(6.0),
             ),
-            Paint()..color = const Color(0xFF080A0E).withValues(alpha: (p * 0.44).clamp(0.0, 0.48)),
+            Paint()
+              ..color = const Color(0xFF080A0E)
+                  .withValues(alpha: (p * 0.44).clamp(0.0, 0.48)),
           );
         }
       }
@@ -420,7 +450,10 @@ class TypewriterKeyboardPainter extends CustomPainter {
       Rect.fromLTWH(-7.0, 0, 14.0, len),
       Radius.circular(rx),
     );
-    c.drawRRect(unitRRect, Paint()..shader = stemTone ? _stemShader : _rodShader);
+    c.drawRRect(
+      unitRRect,
+      Paint()..shader = stemTone ? _stemShader : _rodShader,
+    );
 
     if (!stemTone && len > 6.0) {
       c.drawLine(
@@ -450,7 +483,9 @@ class TypewriterKeyboardPainter extends CustomPainter {
     if (dim > 0.005) {
       c.drawRRect(
         unitRRect,
-        Paint()..color = const Color(0xFF101217).withValues(alpha: (dim * 0.36).clamp(0.0, 0.8)),
+        Paint()
+          ..color = const Color(0xFF101217)
+              .withValues(alpha: (dim * 0.36).clamp(0.0, 0.8)),
       );
     }
     c.restore();
@@ -466,7 +501,12 @@ class TypewriterKeyboardPainter extends CustomPainter {
     double scaleY = 1.0,
   }) {
     if (img == null) return;
-    final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      img.width.toDouble(),
+      img.height.toDouble(),
+    );
     if (scaleX == 1.0 && scaleY == 1.0) {
       c.drawImageRect(img, src, bounds.shift(Offset(cx, cy)), _imgPaint);
       return;
@@ -479,39 +519,74 @@ class TypewriterKeyboardPainter extends CustomPainter {
   }
 
   /// Triple-ring horizontal clevis pivot axle with live rotary highlight rotation on actuation.
-  void _drawClevisAxle(Canvas c, double cx, double cy, {double scaleX = 1.0, double rotPhase = 0.0}) {
+  void _drawClevisAxle(
+    Canvas c,
+    double cx,
+    double cy, {
+    double scaleX = 1.0,
+    double rotPhase = 0.0,
+  }) {
     final img = cache.clevisAxleImage;
     if (img != null) {
-      _drawSpriteCentered(c, img, cache.clevisAxleBounds, cx, cy, scaleX: scaleX);
+      _drawSpriteCentered(
+        c,
+        img,
+        cache.clevisAxleBounds,
+        cx,
+        cy,
+        scaleX: scaleX,
+      );
       if (rotPhase > 0.02) {
         final hy = cy - 4.0 + (rotPhase.clamp(0.0, 1.2) * 5.2);
         c.drawLine(
           Offset(cx - 14.0 * scaleX, hy),
           Offset(cx + 14.0 * scaleX, hy),
           Paint()
-            ..color = const Color(0xFFEFF3FC).withValues(alpha: (rotPhase * 0.72).clamp(0.0, 0.78))
+            ..color = const Color(0xFFEFF3FC)
+                .withValues(alpha: (rotPhase * 0.72).clamp(0.0, 0.78))
             ..strokeWidth = 1.6
             ..strokeCap = StrokeCap.round,
         );
       }
       return;
     }
-    _drawDualEarClevisBarrel(c, cx - 12.0 * scaleX, cy - 12.0, 24.0 * scaleX, 24.0);
+    _drawDualEarClevisBarrel(
+      c,
+      cx - 12.0 * scaleX,
+      cy - 12.0,
+      24.0 * scaleX,
+      24.0,
+    );
   }
 
-  void _drawDualEarClevisBarrel(Canvas c, double x, double y, double w, double h) {
+  void _drawDualEarClevisBarrel(
+    Canvas c,
+    double x,
+    double y,
+    double w,
+    double h,
+  ) {
     c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(x + 4.0, y + 6.5, w, h), const Radius.circular(5.5)),
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(x + 4.0, y + 6.5, w, h),
+        const Radius.circular(5.5),
+      ),
       _fastSoftShadow1,
     );
     c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(x + 1.4, y + 2.2, w, h), const Radius.circular(5.5)),
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(x + 1.4, y + 2.2, w, h),
+        const Radius.circular(5.5),
+      ),
       _fastSoftShadow3,
     );
     final earW = (w - 3.5) * 0.5;
     for (final ex in [x, x + earW + 3.5]) {
       c.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(ex, y, earW, h), const Radius.circular(4.0)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(ex, y, earW, h),
+          const Radius.circular(4.0),
+        ),
         Paint()
           ..shader = ui.Gradient.linear(
             Offset(ex, 0),
@@ -528,7 +603,10 @@ class TypewriterKeyboardPainter extends CustomPainter {
       );
     }
     c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(x + earW - 0.5, y + 4.0, 4.5, h - 8.0), const Radius.circular(2.0)),
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(x + earW - 0.5, y + 4.0, 4.5, h - 8.0),
+        const Radius.circular(2.0),
+      ),
       Paint()..color = const Color(0xFF1A1C22),
     );
   }
@@ -546,8 +624,20 @@ class TypewriterKeyboardPainter extends CustomPainter {
 
     // Q stem -> triple-ring clevis axle -> outer left vertical rail (x=73)
     final qAxleY = 482.0 + pQ * 17.5;
-    _drawCastRod(c, Offset(88.0, 392.0 + pQ * 15.0), Offset(88.0, qAxleY), 10.5, dim: pQ * 0.25);
-    _drawCastRod(c, Offset(73.0 - l0p * 1.4, qAxleY), Offset(73.0, 772.0 + l0p * 15.0), 11.5, dim: l0p * 0.35);
+    _drawCastRod(
+      c,
+      Offset(88.0, 392.0 + pQ * 15.0),
+      Offset(88.0, qAxleY),
+      10.5,
+      dim: pQ * 0.25,
+    );
+    _drawCastRod(
+      c,
+      Offset(73.0 - l0p * 1.4, qAxleY),
+      Offset(73.0, 772.0 + l0p * 15.0),
+      11.5,
+      dim: l0p * 0.35,
+    );
     _drawClevisAxle(c, 82.0, qAxleY, rotPhase: math.max(pQ, l0p));
 
     // A -> Shift upper bolted U-block -> stabilizer flange shelf -> lower bolted block -> T-foot
@@ -560,25 +650,86 @@ class TypewriterKeyboardPainter extends CustomPainter {
       10.5,
       dim: pA * 0.30,
     );
-    _drawClevisAxle(c, 168.0 - pA * 2.2, 616.0 + aDrop, scaleX: 0.75, rotPhase: math.max(pA, pShift));
+    _drawClevisAxle(
+      c,
+      168.0 - pA * 2.2,
+      616.0 + aDrop,
+      scaleX: 0.75,
+      rotPhase: math.max(pA, pShift),
+    );
 
     // Shift vertical plunger column + upper/lower stamped bolted U-channel slider blocks
-    _drawCastRod(c, Offset(146.0, 626.0 + shDrop), Offset(146.0, 756.0 + shDrop * 0.92), 11.0, dim: pShift * 0.30);
-    _drawSpriteCentered(c, cache.sliderBlockImage, cache.sliderBlockBounds, 146.0, 598.0 + shDrop);
+    _drawCastRod(
+      c,
+      Offset(146.0, 626.0 + shDrop),
+      Offset(146.0, 756.0 + shDrop * 0.92),
+      11.0,
+      dim: pShift * 0.30,
+    );
+    _drawSpriteCentered(
+      c,
+      cache.sliderBlockImage,
+      cache.sliderBlockBounds,
+      146.0,
+      598.0 + shDrop,
+    );
     // Horizontal stabilizer flange shelf between upper & lower slider blocks
-    _drawCastRod(c, Offset(122.0, 650.0 + shDrop), Offset(170.0, 650.0 + shDrop), 7.5, dim: pShift * 0.20);
-    _drawSpriteCentered(c, cache.sliderBlockImage, cache.sliderBlockBounds, 146.0, 706.0 + shDrop);
+    _drawCastRod(
+      c,
+      Offset(122.0, 650.0 + shDrop),
+      Offset(170.0, 650.0 + shDrop),
+      7.5,
+      dim: pShift * 0.20,
+    );
+    _drawSpriteCentered(
+      c,
+      cache.sliderBlockImage,
+      cache.sliderBlockBounds,
+      146.0,
+      706.0 + shDrop,
+    );
     // Bottom T-foot anvil
-    _drawCastRod(c, Offset(122.0, 758.0 + shDrop * 0.92), Offset(170.0, 758.0 + shDrop * 0.92), 8.5, dim: pShift * 0.20);
+    _drawCastRod(
+      c,
+      Offset(122.0, 758.0 + shDrop * 0.92),
+      Offset(170.0, 758.0 + shDrop * 0.92),
+      8.5,
+      dim: pShift * 0.20,
+    );
 
     // W -> S -> Emoji 3-link articulated multi-axle chain (x=215)
     final wAxleY = 514.0 + pW * 17.5;
     final sAxleY = 598.0 + l1p * 16.5;
     final botAxleY = 752.0 + l1p * 13.0;
-    _drawCastRod(c, Offset(215.0, 392.0 + pW * 14.0), Offset(215.0 + pW * 1.6, wAxleY), 10.5, dim: pW * 0.28);
-    _drawCastRod(c, Offset(215.0 + pW * 1.6, wAxleY), Offset(215.0, sAxleY), 11.0, dim: l1p * 0.28, stemTone: true);
-    _drawCastRod(c, Offset(215.0, sAxleY), Offset(215.0, botAxleY), 10.5, dim: l1p * 0.30);
-    _drawClevisAxle(c, 215.0 + pW * 1.6, wAxleY, scaleX: 0.85, rotPhase: math.max(pW, l1p));
+    _drawCastRod(
+      c,
+      Offset(215.0, 392.0 + pW * 14.0),
+      Offset(215.0 + pW * 1.6, wAxleY),
+      10.5,
+      dim: pW * 0.28,
+    );
+    _drawCastRod(
+      c,
+      Offset(215.0 + pW * 1.6, wAxleY),
+      Offset(215.0, sAxleY),
+      11.0,
+      dim: l1p * 0.28,
+      stemTone: true,
+    );
+    _drawCastRod(
+      c,
+      Offset(215.0, sAxleY),
+      Offset(215.0, botAxleY),
+      10.5,
+      dim: l1p * 0.30,
+    );
+    _drawClevisAxle(
+      c,
+      215.0 + pW * 1.6,
+      wAxleY,
+      scaleX: 0.85,
+      rotPhase: math.max(pW, l1p),
+    );
     _drawClevisAxle(c, 215.0, sAxleY, scaleX: 0.85, rotPhase: l1p);
     _drawClevisAxle(c, 215.0, botAxleY, scaleX: 0.80, rotPhase: l1p);
 
@@ -587,9 +738,21 @@ class TypewriterKeyboardPainter extends CustomPainter {
     final zTopY = 702.0 + zDrop;
     final zBotY = 760.0 + zDrop * 0.85;
     final zMidY = (zTopY + zBotY) * 0.5;
-    _drawCastRod(c, Offset(278.0, 670.0 + zDrop), Offset(278.0, zTopY), 9.0, dim: pZ * 0.22);
+    _drawCastRod(
+      c,
+      Offset(278.0, 670.0 + zDrop),
+      Offset(278.0, zTopY),
+      9.0,
+      dim: pZ * 0.22,
+    );
     _drawHourglassStrut(c, 278.0, zTopY, zBotY);
-    _drawCastRod(c, Offset(254.0, zTopY), Offset(302.0, zTopY), 7.5, dim: pZ * 0.20);
+    _drawCastRod(
+      c,
+      Offset(254.0, zTopY),
+      Offset(302.0, zTopY),
+      7.5,
+      dim: pZ * 0.20,
+    );
     // Spherical steel ball-joint boss (Ø17u specular bead)
     c.drawCircle(Offset(278.0 + 2.5, zMidY + 4.0), 9.2, _fastSoftShadow2);
     c.drawCircle(
@@ -603,17 +766,51 @@ class TypewriterKeyboardPainter extends CustomPainter {
           const [0.0, 0.52, 1.0],
         ),
     );
-    _drawCastRod(c, Offset(254.0, zBotY), Offset(302.0, zBotY), 8.0, dim: pZ * 0.20);
+    _drawCastRod(
+      c,
+      Offset(254.0, zBotY),
+      Offset(302.0, zBotY),
+      8.0,
+      dim: pZ * 0.20,
+    );
   }
 
   void _drawHourglassStrut(Canvas c, double cx, double topY, double botY) {
     final p = Path()
       ..moveTo(cx - 8.5, topY)
-      ..cubicTo(cx - 8.5, topY + 12.0, cx - 4.2, (topY + botY) * 0.5 - 8.0, cx - 4.2, (topY + botY) * 0.5)
-      ..cubicTo(cx - 4.2, (topY + botY) * 0.5 + 8.0, cx - 8.5, botY - 12.0, cx - 8.5, botY)
+      ..cubicTo(
+        cx - 8.5,
+        topY + 12.0,
+        cx - 4.2,
+        (topY + botY) * 0.5 - 8.0,
+        cx - 4.2,
+        (topY + botY) * 0.5,
+      )
+      ..cubicTo(
+        cx - 4.2,
+        (topY + botY) * 0.5 + 8.0,
+        cx - 8.5,
+        botY - 12.0,
+        cx - 8.5,
+        botY,
+      )
       ..lineTo(cx + 8.5, botY)
-      ..cubicTo(cx + 8.5, botY - 12.0, cx + 4.2, (topY + botY) * 0.5 + 8.0, cx + 4.2, (topY + botY) * 0.5)
-      ..cubicTo(cx + 4.2, (topY + botY) * 0.5 - 8.0, cx + 8.5, topY + 12.0, cx + 8.5, topY)
+      ..cubicTo(
+        cx + 8.5,
+        botY - 12.0,
+        cx + 4.2,
+        (topY + botY) * 0.5 + 8.0,
+        cx + 4.2,
+        (topY + botY) * 0.5,
+      )
+      ..cubicTo(
+        cx + 4.2,
+        (topY + botY) * 0.5 - 8.0,
+        cx + 8.5,
+        topY + 12.0,
+        cx + 8.5,
+        topY,
+      )
       ..close();
     c.drawPath(p.shift(const Offset(3.5, 6.0)), _fastSoftShadow1);
     c.drawPath(p.shift(const Offset(1.4, 2.5)), _fastSoftShadow3);
@@ -646,27 +843,88 @@ class TypewriterKeyboardPainter extends CustomPainter {
 
     // P independent clevis roller stem
     final pAxleY = 482.0 + pP * 17.5;
-    _drawCastRod(c, Offset(1233.0, 392.0 + pP * 15.0), Offset(1233.0, pAxleY), 10.5, dim: pP * 0.28);
+    _drawCastRod(
+      c,
+      Offset(1233.0, 392.0 + pP * 15.0),
+      Offset(1233.0, pAxleY),
+      10.5,
+      dim: pP * 0.28,
+    );
     _drawClevisAxle(c, 1233.0, pAxleY, scaleX: 0.85, rotPhase: pP);
 
     // O 3-link multi-axle chain straight into Return cradle left T-anvil shoulder
     final oAxle1 = 514.0 + pO * 17.5;
     final oAxle2 = 598.0 + r1p * 16.5;
     final retDrop = pRet * 15.5;
-    _drawCastRod(c, Offset(1106.0, 392.0 + pO * 14.0), Offset(1106.0 - pO * 1.6, oAxle1), 10.5, dim: pO * 0.28);
-    _drawCastRod(c, Offset(1106.0 - pO * 1.6, oAxle1), Offset(1106.0, oAxle2), 11.0, dim: r1p * 0.28, stemTone: true);
-    _drawCastRod(c, Offset(1106.0, oAxle2), Offset(1108.0, 796.0 + retDrop), 10.5, dim: r1p * 0.28);
-    _drawClevisAxle(c, 1106.0 - pO * 1.6, oAxle1, scaleX: 0.85, rotPhase: math.max(pO, r1p));
+    _drawCastRod(
+      c,
+      Offset(1106.0, 392.0 + pO * 14.0),
+      Offset(1106.0 - pO * 1.6, oAxle1),
+      10.5,
+      dim: pO * 0.28,
+    );
+    _drawCastRod(
+      c,
+      Offset(1106.0 - pO * 1.6, oAxle1),
+      Offset(1106.0, oAxle2),
+      11.0,
+      dim: r1p * 0.28,
+      stemTone: true,
+    );
+    _drawCastRod(
+      c,
+      Offset(1106.0, oAxle2),
+      Offset(1108.0, 796.0 + retDrop),
+      10.5,
+      dim: r1p * 0.28,
+    );
+    _drawClevisAxle(
+      c,
+      1106.0 - pO * 1.6,
+      oAxle1,
+      scaleX: 0.85,
+      rotPhase: math.max(pO, r1p),
+    );
     _drawClevisAxle(c, 1106.0, oAxle2, scaleX: 0.85, rotPhase: r1p);
 
     // L -> Backspace bolted U-channel slider block -> stabilizer shelf -> Return cradle right bridge
     final lDrop = pL * 17.5;
     final bkDrop = pBksp * 18.5;
-    _drawCastRod(c, Offset(1168.0, 526.0 + lDrop * 0.8), Offset(1152.0 + pL * 2.2, 616.0 + lDrop), 10.5, dim: pL * 0.30);
-    _drawClevisAxle(c, 1152.0 + pL * 2.2, 616.0 + lDrop, scaleX: 0.75, rotPhase: math.max(pL, pBksp));
-    _drawCastRod(c, Offset(1174.0, 626.0 + bkDrop), Offset(1174.0, 788.0 + retDrop), 10.5, dim: pBksp * 0.28);
-    _drawSpriteCentered(c, cache.sliderBlockImage, cache.sliderBlockBounds, 1174.0, 600.0 + bkDrop);
-    _drawCastRod(c, Offset(1152.0, 652.0 + bkDrop), Offset(1196.0, 652.0 + bkDrop), 7.5, dim: pBksp * 0.20);
+    _drawCastRod(
+      c,
+      Offset(1168.0, 526.0 + lDrop * 0.8),
+      Offset(1152.0 + pL * 2.2, 616.0 + lDrop),
+      10.5,
+      dim: pL * 0.30,
+    );
+    _drawClevisAxle(
+      c,
+      1152.0 + pL * 2.2,
+      616.0 + lDrop,
+      scaleX: 0.75,
+      rotPhase: math.max(pL, pBksp),
+    );
+    _drawCastRod(
+      c,
+      Offset(1174.0, 626.0 + bkDrop),
+      Offset(1174.0, 788.0 + retDrop),
+      10.5,
+      dim: pBksp * 0.28,
+    );
+    _drawSpriteCentered(
+      c,
+      cache.sliderBlockImage,
+      cache.sliderBlockBounds,
+      1174.0,
+      600.0 + bkDrop,
+    );
+    _drawCastRod(
+      c,
+      Offset(1152.0, 652.0 + bkDrop),
+      Offset(1196.0, 652.0 + bkDrop),
+      7.5,
+      dim: pBksp * 0.20,
+    );
 
     // Return continuous oval tubular cradle + central T-anvil
     if (cache.returnCradleImage != null) {
@@ -680,7 +938,11 @@ class TypewriterKeyboardPainter extends CustomPainter {
       );
     } else {
       final rRect = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(1136.0, 804.0 + retDrop), width: 266.0, height: 112.0),
+        Rect.fromCenter(
+          center: Offset(1136.0, 804.0 + retDrop),
+          width: 266.0,
+          height: 112.0,
+        ),
         const Radius.circular(56.0),
       );
       c.drawRRect(rRect.shift(const Offset(4.0, 7.0)), _fastSoftShadow2);
@@ -716,7 +978,9 @@ class TypewriterKeyboardPainter extends CustomPainter {
       final startY = def.y + 24.0 + p * 12.0 + tremorY;
       // Extend Row 1 center stems neatly to their axle (y=488) or behind Spacebar bridge (y=756)
       final targetLen = def.row == 0
-          ? (def.col == 2 || def.col == 4 || def.col == 6 || def.col == 7 ? 98.0 : 100.0)
+          ? (def.col == 2 || def.col == 4 || def.col == 6 || def.col == 7
+                ? 98.0
+                : 100.0)
           : (def.row == 1 ? 94.0 : 88.0);
       final endY = startY + targetLen - p * 4.0;
 
@@ -754,10 +1018,8 @@ class TypewriterKeyboardPainter extends CustomPainter {
     // 2. All 27 round-key Gimbal Split C-Ring Cradles + Beveled Plunger Anvil Discs + Forked Stem Tongues
     for (final def in kKeyDefs) {
       if (def.pill) continue;
-      // In stripped blueprint mode, media_1795782892670_4a14921d.jpg omits Emoji ring (Z H-strut sits above)
-      if (mechanismView == MechanismView.blueprint && def.special == KeySpecial.emoji) {
-        continue;
-      }
+      // In stripped classic mode, media_1795782892670_4a14921d.jpg omits Emoji ring (Z H-strut sits above)
+
       final p = math.max(0.0, physics.keys[def.id]?.p ?? 0.0);
       final tremor = physics.rowTremor[def.row.clamp(0, 3)];
       final cx = def.x;
@@ -794,7 +1056,11 @@ class TypewriterKeyboardPainter extends CustomPainter {
           ..strokeWidth = 5.5
           ..strokeCap = StrokeCap.round
           ..color = const Color(0xFF4F5460);
-        final rect = Rect.fromCenter(center: Offset(cx, ringY), width: 88.0 * ringScaleX, height: 88.0 * ringScaleY);
+        final rect = Rect.fromCenter(
+          center: Offset(cx, ringY),
+          width: 88.0 * ringScaleX,
+          height: 88.0 * ringScaleY,
+        );
         c.drawArc(rect, -math.pi * 0.80, math.pi * 0.60, false, arcPaint);
         c.drawArc(rect, math.pi * 0.20, math.pi * 0.60, false, arcPaint);
       }
@@ -810,11 +1076,7 @@ class TypewriterKeyboardPainter extends CustomPainter {
           scaleY: 1.0 - p * 0.025,
         );
       } else {
-        c.drawCircle(
-          Offset(cx + 2.0, anvilY + 4.0),
-          20.0,
-          _fastSoftShadow2,
-        );
+        c.drawCircle(Offset(cx + 2.0, anvilY + 4.0), 20.0, _fastSoftShadow2);
         c.drawCircle(
           Offset(cx, anvilY),
           20.0,
@@ -834,89 +1096,80 @@ class TypewriterKeyboardPainter extends CustomPainter {
     final torsionP = physics.spaceTorsionTwist.clamp(-0.25, 1.40);
     final crossbarY = 868.0 + p * 14.5;
 
-    if (mechanismView == MechanismView.classic) {
-      // Classic Mode: cast 3-knuckle riveted Spacebar brackets + chunky 5-turn silver coils on press +
-      // 4 slotted feet behind crossbar + horizontal stabilizer crossbar + twin 5-wrap torsion hubs.
-      if (p > 0.015) {
-        final alpha = math.min(1.0, (p - 0.015) / 0.14);
-        final spaceTopY = 747.0 + p * 21.0;
-        _drawClassicSpacebarSprings(c, spaceTopY, springP, alpha);
-      }
-
-      final bracketDrop = p * 8.5;
-      final leftImg = cache.bracketLeftImage;
-      if (leftImg != null) {
-        c.drawImageRect(
-          leftImg,
-          Rect.fromLTWH(0, 0, leftImg.width.toDouble(), leftImg.height.toDouble()),
-          cache.bracketLeftBounds.shift(Offset(418.0, 855.0 + bracketDrop)),
-          _imgPaint,
-        );
-      }
-      final rightImg = cache.bracketRightImage;
-      if (rightImg != null) {
-        c.drawImageRect(
-          rightImg,
-          Rect.fromLTWH(0, 0, rightImg.width.toDouble(), rightImg.height.toDouble()),
-          cache.bracketRightBounds.shift(Offset(808.0, 855.0 + bracketDrop)),
-          _imgPaint,
-        );
-      }
-
-      // Draw 4 bottom bellcrank feet strictly BEHIND horizontal crossbar & torsion hubs
-      _drawSpacebarBottomFeet(c, crossbarY + 2.5, clipTopY: crossbarY - 1.0);
-      _drawHorizontalStabilizerCrossbar(c, 444.0, 868.0, crossbarY, torsionP);
-      _drawTorsionCoilHub(c, 454.0, crossbarY, torsionP);
-      _drawTorsionCoilHub(c, 858.0, crossbarY, torsionP);
-      return;
+    // Classic Mode: cast 3-knuckle riveted Spacebar brackets + chunky 5-turn silver coils on press +
+    // 4 slotted feet behind crossbar + horizontal stabilizer crossbar + twin 5-wrap torsion hubs.
+    if (p > 0.015) {
+      final alpha = math.min(1.0, (p - 0.015) / 0.14);
+      final spaceTopY = 747.0 + p * 21.0;
+      _drawClassicSpacebarSprings(c, spaceTopY, springP, alpha);
     }
 
-    // Crystal & Blueprint Modes: full exposed twin 12-turn torsion assembly
-    // 1. Horizontal upper anvil bridge beam (x=488..824) — plunges 17.5*p with Spacebar
-    final bridgeY = 772.0 + p * 17.5;
-    _drawCastRod(c, Offset(488.0, bridgeY), Offset(824.0, bridgeY), 10.5, dim: p * 0.25);
-
-    // 2. Twin fine-pitch 12-turn helical coil springs (x=454, 858) stretching cleanly downward (+20*p)
-    const springTopY = 708.0;
-    final springBotY = 804.0 + springP * 20.0;
-    for (final sx in const [454.0, 858.0]) {
-      _drawTwelveTurnCoilSpring(c, sx, springTopY, springBotY, crossbarY, springP);
+    final bracketDrop = p * 8.5;
+    final leftImg = cache.bracketLeftImage;
+    if (leftImg != null) {
+      c.drawImageRect(
+        leftImg,
+        Rect.fromLTWH(
+          0,
+          0,
+          leftImg.width.toDouble(),
+          leftImg.height.toDouble(),
+        ),
+        cache.bracketLeftBounds.shift(Offset(418.0, 855.0 + bracketDrop)),
+        _imgPaint,
+      );
+    }
+    final rightImg = cache.bracketRightImage;
+    if (rightImg != null) {
+      c.drawImageRect(
+        rightImg,
+        Rect.fromLTWH(
+          0,
+          0,
+          rightImg.width.toDouble(),
+          rightImg.height.toDouble(),
+        ),
+        cache.bracketRightBounds.shift(Offset(808.0, 855.0 + bracketDrop)),
+        _imgPaint,
+      );
     }
 
-    // 3. Left & right protruding bolted L-flange ears rocking down (+13.5*p)
-    final earY = 785.0 + p * 13.5;
-    if (cache.spaceEarLeftImage != null) {
-      _drawSpriteCentered(c, cache.spaceEarLeftImage, cache.spaceEarLeftBounds, 364.0, earY);
-    } else {
-      _drawFallbackSpaceEar(c, 364.0, earY, isLeft: true);
-    }
-    if (cache.spaceEarRightImage != null) {
-      _drawSpriteCentered(c, cache.spaceEarRightImage, cache.spaceEarRightBounds, 956.0, earY);
-    } else {
-      _drawFallbackSpaceEar(c, 956.0, earY, isLeft: false);
-    }
-
-    // 4. 4 Slotted bellcrank bottom feet drawn strictly BEHIND crossbar & torsion hubs (+14.5*p)
+    // Draw 4 bottom bellcrank feet strictly BEHIND horizontal crossbar & torsion hubs
     _drawSpacebarBottomFeet(c, crossbarY + 2.5, clipTopY: crossbarY - 1.0);
-
-    // 5. Continuous horizontal beveled stabilizer crossbar rocking down (+14.5*p)
     _drawHorizontalStabilizerCrossbar(c, 444.0, 868.0, crossbarY, torsionP);
-
-    // 6. Twin 5-wrap angled torsion coil hubs twisting dynamically with torsionP
     _drawTorsionCoilHub(c, 454.0, crossbarY, torsionP);
     _drawTorsionCoilHub(c, 858.0, crossbarY, torsionP);
   }
 
-  void _drawSpacebarBottomFeet(Canvas c, double loopY, {required double clipTopY}) {
+  void _drawSpacebarBottomFeet(
+    Canvas c,
+    double loopY, {
+    required double clipTopY,
+  }) {
     final armImg = cache.stabilizerArmImage;
     final shortArmImg = cache.stabilizerShortArmImage ?? armImg;
     if (armImg == null) return;
-    final srcLong = Rect.fromLTWH(0, 0, armImg.width.toDouble(), armImg.height.toDouble());
+    final srcLong = Rect.fromLTWH(
+      0,
+      0,
+      armImg.width.toDouble(),
+      armImg.height.toDouble(),
+    );
     c.save();
     c.clipRect(Rect.fromLTRB(360.0, clipTopY, 960.0, 1040.0));
-    c.drawImageRect(armImg, srcLong, cache.stabilizerArmBounds.shift(Offset(402.0, loopY)), _imgPaint);
+    c.drawImageRect(
+      armImg,
+      srcLong,
+      cache.stabilizerArmBounds.shift(Offset(402.0, loopY)),
+      _imgPaint,
+    );
     if (shortArmImg != null) {
-      final srcShort = Rect.fromLTWH(0, 0, shortArmImg.width.toDouble(), shortArmImg.height.toDouble());
+      final srcShort = Rect.fromLTWH(
+        0,
+        0,
+        shortArmImg.width.toDouble(),
+        shortArmImg.height.toDouble(),
+      );
       final shortBounds = cache.stabilizerShortArmImage != null
           ? cache.stabilizerShortArmBounds
           : Rect.fromLTWH(
@@ -925,14 +1178,34 @@ class TypewriterKeyboardPainter extends CustomPainter {
               cache.stabilizerArmBounds.width,
               cache.stabilizerArmBounds.height * 0.86,
             );
-      c.drawImageRect(shortArmImg, srcShort, shortBounds.shift(Offset(526.0, loopY)), _imgPaint);
+      c.drawImageRect(
+        shortArmImg,
+        srcShort,
+        shortBounds.shift(Offset(526.0, loopY)),
+        _imgPaint,
+      );
     }
-    c.drawImageRect(armImg, srcLong, cache.stabilizerArmBounds.shift(Offset(786.0, loopY)), _imgPaint);
-    c.drawImageRect(armImg, srcLong, cache.stabilizerArmBounds.shift(Offset(902.0, loopY)), _imgPaint);
+    c.drawImageRect(
+      armImg,
+      srcLong,
+      cache.stabilizerArmBounds.shift(Offset(786.0, loopY)),
+      _imgPaint,
+    );
+    c.drawImageRect(
+      armImg,
+      srcLong,
+      cache.stabilizerArmBounds.shift(Offset(902.0, loopY)),
+      _imgPaint,
+    );
     c.restore();
   }
 
-  void _drawClassicSpacebarSprings(Canvas c, double spaceTopY, double p, double alpha) {
+  void _drawClassicSpacebarSprings(
+    Canvas c,
+    double spaceTopY,
+    double p,
+    double alpha,
+  ) {
     final baseY = 725.0 + p * 4.0;
     final coilPitch = 6.8 - p * 1.1;
     const coilRadius = 11.8;
@@ -980,9 +1253,12 @@ class TypewriterKeyboardPainter extends CustomPainter {
         final yMid = y0 + coilPitch * 0.50;
         backPath.moveTo(sx + coilRadius, yMid);
         backPath.cubicTo(
-          sx + coilRadius * 0.4, yMid - coilPitch * 0.25,
-          sx - coilRadius * 0.4, y0 - coilPitch * 0.05,
-          sx - coilRadius, y0,
+          sx + coilRadius * 0.4,
+          yMid - coilPitch * 0.25,
+          sx - coilRadius * 0.4,
+          y0 - coilPitch * 0.05,
+          sx - coilRadius,
+          y0,
         );
       }
       c.drawPath(backPath, backPaint);
@@ -1007,9 +1283,12 @@ class TypewriterKeyboardPainter extends CustomPainter {
         final yNext = y0 + coilPitch;
         frontPath.moveTo(sx - coilRadius, yMid * 0.35 + y0 * 0.65);
         frontPath.cubicTo(
-          sx - coilRadius * 0.35, yMid + coilPitch * 0.22,
-          sx + coilRadius * 0.35, yNext - coilPitch * 0.04,
-          sx + coilRadius, yMid,
+          sx - coilRadius * 0.35,
+          yMid + coilPitch * 0.22,
+          sx + coilRadius * 0.35,
+          yNext - coilPitch * 0.04,
+          sx + coilRadius,
+          yMid,
         );
       }
       final crestPaint = Paint()
@@ -1033,103 +1312,6 @@ class TypewriterKeyboardPainter extends CustomPainter {
       c.drawPath(frontPath.shift(const Offset(-0.2, -0.60)), crestPaint);
       c.restore();
     }
-  }
-
-  void _drawTwelveTurnCoilSpring(
-    Canvas c,
-    double sx,
-    double topY,
-    double botY,
-    double hubY,
-    double springP, {
-    int turns = 12,
-  }) {
-    const coilRadius = 8.4; // Fine tempered steel wire pitch matching cut_spacebar_torsion.png (~16.8u OD)
-    final span = math.max(24.0, botY - topY);
-    final pitch = span / turns;
-
-    // Straight lower wire hook tail extending down cleanly into torsion hub
-    final wirePaint = Paint()
-      ..color = const Color(0xFF3E424C)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.8
-      ..strokeCap = StrokeCap.round;
-    final wireHighlight = Paint()
-      ..color = const Color(0xFFCFD4E0)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..strokeCap = StrokeCap.round;
-    c.drawLine(Offset(sx + 1.5, botY + 2.0), Offset(sx + 1.5, hubY + 2.0), _fastSoftShadow2);
-    c.drawLine(Offset(sx, botY - 1.0), Offset(sx, hubY), wirePaint);
-    c.drawLine(Offset(sx - 0.5, botY - 1.0), Offset(sx - 0.5, hubY), wireHighlight);
-
-    // Back half-turns
-    final backPath = Path();
-    for (int k = 0; k < turns; k++) {
-      final y0 = topY + k * pitch;
-      final yMid = y0 + pitch * 0.50;
-      backPath.moveTo(sx + coilRadius, yMid);
-      backPath.cubicTo(
-        sx + coilRadius * 0.4,
-        yMid - pitch * 0.25,
-        sx - coilRadius * 0.4,
-        y0 - pitch * 0.05,
-        sx - coilRadius,
-        y0,
-      );
-    }
-    c.drawPath(
-      backPath,
-      Paint()
-        ..color = const Color(0xFF1F2229)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.3
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Front half-turns with cast shadow & fine tempered steel crest
-    final frontPath = Path();
-    for (int k = 0; k < turns; k++) {
-      final y0 = topY + k * pitch;
-      final yMid = y0 + pitch * 0.50;
-      final yNext = y0 + pitch;
-      frontPath.moveTo(sx - coilRadius, yMid * 0.35 + y0 * 0.65);
-      frontPath.cubicTo(
-        sx - coilRadius * 0.35,
-        yMid + pitch * 0.22,
-        sx + coilRadius * 0.35,
-        yNext - pitch * 0.04,
-        sx + coilRadius,
-        yMid,
-      );
-    }
-    c.drawPath(
-      frontPath.shift(const Offset(1.8, 2.5)),
-      Paint()
-        ..color = const Color(0x280A0C10)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.2
-        ..strokeCap = StrokeCap.round,
-    );
-    c.drawPath(
-      frontPath,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round
-        ..shader = ui.Gradient.linear(
-          Offset(sx - coilRadius, 0),
-          Offset(sx + coilRadius, 0),
-          const [
-            Color(0xFF343842),
-            Color(0xFF9EA4B2),
-            Color(0xFFC8CEDB),
-            Color(0xFF6B707D),
-            Color(0xFF22252C),
-          ],
-          const [0.0, 0.28, 0.45, 0.72, 1.0],
-        ),
-    );
   }
 
   void _drawHorizontalStabilizerCrossbar(
@@ -1171,7 +1353,11 @@ class TypewriterKeyboardPainter extends CustomPainter {
     // Stepped dark recessed cast anvil pocket cradling angled helical torsion wraps (cut_spacebar_torsion.png)
     c.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(cx, cy + 2.0), width: 42.0, height: 22.0),
+        Rect.fromCenter(
+          center: Offset(cx, cy + 2.0),
+          width: 42.0,
+          height: 22.0,
+        ),
         const Radius.circular(6.0),
       ),
       Paint()..color = const Color(0xFF14161C),
@@ -1214,20 +1400,7 @@ class TypewriterKeyboardPainter extends CustomPainter {
     c.restore();
   }
 
-  void _drawFallbackSpaceEar(Canvas c, double bx, double by, {required bool isLeft}) {
-    final dir = isLeft ? 1.0 : -1.0;
-    final p = Paint()..color = const Color(0xFF4C515C);
-    c.drawCircle(Offset(bx, by), 16.0, p);
-    c.drawCircle(Offset(bx, by), 7.5, Paint()..color = const Color(0xFFE6E8EE));
-    _drawCastRod(c, Offset(bx + dir * 24.0, by - 12.0), Offset(bx + dir * 24.0, by + 98.0), 12.0);
-  }
-
-  void _drawKeycapsOrBlueprintLegends(Canvas c) {
-    if (mechanismView == MechanismView.blueprint) {
-      _drawBlueprintLegends(c);
-      return;
-    }
-
+  void _drawKeycaps(Canvas c) {
     final activeKeys = <KeyDef>[];
     final restingKeys = <KeyDef>[];
     for (final def in kKeyDefs) {
@@ -1240,7 +1413,9 @@ class TypewriterKeyboardPainter extends CustomPainter {
     }
     if (activeKeys.length > 1) {
       activeKeys.sort(
-        (a, b) => (physics.keys[b.id]?.p ?? 0.0).compareTo(physics.keys[a.id]?.p ?? 0.0),
+        (a, b) => (physics.keys[b.id]?.p ?? 0.0).compareTo(
+          physics.keys[a.id]?.p ?? 0.0,
+        ),
       );
     }
 
@@ -1252,95 +1427,10 @@ class TypewriterKeyboardPainter extends CustomPainter {
     }
   }
 
-  /// Subtle crisp ASCII etched legend tags centered inside dark plunger anvil discs
-  /// or tucked cleanly on pill key anvils so C-rings never slice text in Blueprint mode.
-  void _drawBlueprintLegends(Canvas c) {
-    final cfg = kKeyboardLayers[layer]!;
-    for (final def in kKeyDefs) {
-      String label = '';
-      if (def.id.startsWith('r1_')) {
-        label = cfg.r1[def.col];
-      } else if (def.id.startsWith('r2_')) {
-        label = cfg.r2[def.col];
-      } else if (def.id.startsWith('r3_')) {
-        label = cfg.r3[def.col];
-      } else if (def.special == KeySpecial.shift) {
-        label = cfg.shiftText ?? 'SHIFT';
-      } else if (def.special == KeySpecial.backspace) {
-        label = 'DEL';
-      } else if (def.special == KeySpecial.mode) {
-        label = cfg.modeLabel;
-      } else if (def.id == 'comma') {
-        label = ',';
-      } else if (def.id == 'dot') {
-        label = '.';
-      } else if (def.special == KeySpecial.emoji) {
-        label = 'EMOJI';
-      } else if (def.special == KeySpecial.returnKey) {
-        label = switch (actionLabel) {
-          'send' => 'SEND',
-          'go' => 'GO',
-          'next' => 'NEXT',
-          'done' => 'DONE',
-          'search' => 'SEARCH',
-          _ => 'RET',
-        };
-      }
-      if (label.isEmpty) continue;
-
-      final p = math.max(0.0, physics.keys[def.id]?.p ?? 0.0);
-      final tremor = physics.rowTremor[def.row.clamp(0, 3)];
-      final isAnvilEtched = (!def.pill && def.special != KeySpecial.emoji) ||
-          def.special == KeySpecial.shift ||
-          def.special == KeySpecial.backspace ||
-          def.special == KeySpecial.returnKey;
-      final isSpecial = def.special != KeySpecial.none;
-      final dy = (!def.pill && def.special != KeySpecial.emoji) ? (p * 13.0 + tremor * 0.9) : (p * 14.0);
-
-      final color = isAnvilEtched
-          ? Color.lerp(const Color(0xFFD8DCE6), Colors.white, p * 0.65)!
-              .withValues(alpha: 0.86 + p * 0.14)
-          : const Color(0xFF343844).withValues(alpha: 0.72 + p * 0.28);
-
-      final tp = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: TextStyle(
-            fontFamily: isSpecial ? 'sans-serif' : 'Arvo',
-            fontSize: (!def.pill && def.special != KeySpecial.emoji) ? 15.0 : 12.0,
-            fontWeight: FontWeight.w700,
-            letterSpacing: isSpecial ? 0.5 : 0.0,
-            color: color,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
-      late final Offset tagOffset;
-      if (!def.pill && def.special != KeySpecial.emoji) {
-        // Etched cleanly inside the upper-center of the Ø40u dark plunger anvil disc
-        tagOffset = Offset(def.x - tp.width * 0.5, def.y - 6.0 + dy - tp.height * 0.5);
-      } else if (def.special == KeySpecial.shift) {
-        tagOffset = Offset(146.0 - tp.width * 0.5, 594.0 + p * 15.0 - tp.height * 0.5);
-      } else if (def.special == KeySpecial.backspace) {
-        tagOffset = Offset(1174.0 - tp.width * 0.5, 596.0 + p * 15.0 - tp.height * 0.5);
-      } else if (def.special == KeySpecial.returnKey) {
-        tagOffset = Offset(1136.0 - tp.width * 0.5, 810.0 + p * 13.0 - tp.height * 0.5);
-      } else {
-        // Mode (123/ABC) and EMOJI sit cleanly in open lower corners
-        tagOffset = Offset(def.x - tp.width * 0.5, def.y + dy - tp.height * 0.5);
-      }
-      tp.paint(c, tagOffset);
-      tp.dispose();
-    }
-  }
-
   void _drawRestingKeycap(Canvas c, KeyDef def) {
     final sprite = cache.keySprite(def.id);
     if (sprite == null) return;
-    final img = mechanismView == MechanismView.crystal
-        ? sprite.crystalRestImage
-        : sprite.restImage;
+    final img = sprite.restImage;
     final dst = sprite.restBounds.shift(Offset(def.x, def.y));
     c.drawImageRect(
       img,
@@ -1358,7 +1448,6 @@ class TypewriterKeyboardPainter extends CustomPainter {
     final sprite = cache.keySprite(def.id);
     if (sprite == null) return;
 
-    final isCrystal = mechanismView == MechanismView.crystal;
     final p = pRaw.clamp(0.0, 1.0);
     final scale = 1.0 - p * 0.032;
     final dy = p * 17.5;
@@ -1386,34 +1475,41 @@ class TypewriterKeyboardPainter extends CustomPainter {
       );
     }
 
-    if (!isCrystal) {
-      final skirtRect = Rect.fromCenter(center: Offset(cx, cy + skirtH), width: w, height: h);
-      final skirtRRect = RRect.fromRectAndRadius(skirtRect, Radius.circular(r));
-      final skirtShader = ui.Gradient.linear(
-        Offset(skirtRect.left, 0),
-        Offset(skirtRect.right, 0),
-        const [
-          Color(0xFF2E3138),
-          Color(0xFF565A64),
-          Color(0xFF434750),
-          Color(0xFF282B31),
-          Color(0xFF3E424A),
-          Color(0xFF525660),
-          Color(0xFF2A2D34),
-        ],
-        const [0.0, 0.16, 0.34, 0.52, 0.70, 0.86, 1.0],
-      );
-      canvas.drawRRect(skirtRRect, Paint()..shader = skirtShader);
-    }
+    final skirtRect = Rect.fromCenter(
+      center: Offset(cx, cy + skirtH),
+      width: w,
+      height: h,
+    );
+    final skirtRRect = RRect.fromRectAndRadius(skirtRect, Radius.circular(r));
+    final skirtShader = ui.Gradient.linear(
+      Offset(skirtRect.left, 0),
+      Offset(skirtRect.right, 0),
+      const [
+        Color(0xFF2E3138),
+        Color(0xFF565A64),
+        Color(0xFF434750),
+        Color(0xFF282B31),
+        Color(0xFF3E424A),
+        Color(0xFF525660),
+        Color(0xFF2A2D34),
+      ],
+      const [0.0, 0.16, 0.34, 0.52, 0.70, 0.86, 1.0],
+    );
+    canvas.drawRRect(skirtRRect, Paint()..shader = skirtShader);
 
-    final topImg = isCrystal ? sprite.crystalTopImage : sprite.topImage;
-    final pressedImg = isCrystal ? sprite.crystalPressedTopImage : sprite.pressedTopImage;
+    final topImg = sprite.topImage;
+    final pressedImg = sprite.pressedTopImage;
     final topDst = Rect.fromCenter(
       center: Offset(cx, cy),
       width: sprite.topBounds.width * scale,
       height: sprite.topBounds.height * scale,
     );
-    final srcRect = Rect.fromLTWH(0, 0, topImg.width.toDouble(), topImg.height.toDouble());
+    final srcRect = Rect.fromLTWH(
+      0,
+      0,
+      topImg.width.toDouble(),
+      topImg.height.toDouble(),
+    );
 
     if (p < 0.995) {
       canvas.drawImageRect(topImg, srcRect, topDst, _imgPaint);
@@ -1421,7 +1517,12 @@ class TypewriterKeyboardPainter extends CustomPainter {
     if (p > 0.005) {
       final blendPaint = Paint()
         ..filterQuality = FilterQuality.low
-        ..color = Color.fromARGB((p * 255).round().clamp(0, 255), 255, 255, 255);
+        ..color = Color.fromARGB(
+          (p * 255).round().clamp(0, 255),
+          255,
+          255,
+          255,
+        );
       canvas.drawImageRect(pressedImg, srcRect, topDst, blendPaint);
     }
   }
@@ -1433,7 +1534,6 @@ class TypewriterKeyboardPainter extends CustomPainter {
         oldDelegate.shifted != shifted ||
         oldDelegate.capsLock != capsLock ||
         oldDelegate.actionLabel != actionLabel ||
-        oldDelegate.mechanismView != mechanismView ||
         oldDelegate.darkMode != darkMode ||
         oldDelegate.physics != physics;
   }

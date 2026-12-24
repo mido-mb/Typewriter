@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'app/companion_app.dart';
 import 'keyboard/keyboard_bridge.dart';
 import 'keyboard/typewriter_keyboard_widget.dart';
@@ -67,10 +68,7 @@ class _ImeRootAppState extends State<_ImeRootApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        canvasColor: Colors.transparent,
-      ),
+      theme: ThemeData(useMaterial3: true, canvasColor: Colors.transparent),
       home: Material(
         color: Colors.transparent,
         child: Column(
