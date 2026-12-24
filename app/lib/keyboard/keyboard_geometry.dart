@@ -136,7 +136,7 @@ const Map<KeyboardLayer, LayerConfig> kKeyboardLayers = {
     modeLabel: 'ABC',
     modeNumStyle: false,
   ),
-KeyboardLayer.numArabic: LayerConfig(     r1: ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '٠', '.'],     r2: ['@', '#', r'$', '_', '&', '-', '+', '(', ')', '/'],     r3: ['*', '"', "'", ':', '؛', '!', '؟'],     shiftText: r'=\<',     modeLabel: 'أبج',     modeNumStyle: false,   ),   KeyboardLayer.symArabic: LayerConfig(     r1: ['[', ']', '{', '}', '#', '%', '^', '*', '+', '=', '.'],     r2: ['_', '\', '|', '~', '<', '>', '€', '£', '¥', '¢'],     r3: ['*', '"', "'", ':', '؛', '!', '؟'],     shiftText: '١٢٣',     modeLabel: 'أبج',     modeNumStyle: false,   ), }; const Map<String, List<String>> kAccentAlternates = {
+KeyboardLayer.numArabic: LayerConfig(     r1: ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '٠', '.'],     r2: ['@', '#', r'$', '_', '&', '-', '+', '(', ')', '/'],     r3: ['*', '"', "'", ':', '؛', '!', '؟'],     shiftText: r'=\<',     modeLabel: 'أبج',     modeNumStyle: false,   ),   KeyboardLayer.symArabic: LayerConfig(     r1: ['[', ']', '{', '}', '#', '%', '^', '*', '+', '=', '.'],     r2: ['_', '\\', '|', '~', '<', '>', '€', '£', '¥', '¢'],     r3: ['*', '"', "'", ':', '؛', '!', '؟'],     shiftText: '١٢٣',     modeLabel: 'أبج',     modeNumStyle: false,   ), }; const Map<String, List<String>> kAccentAlternates = {
   'Q': ['1'],
   'W': ['2'],
   'E': ['3', 'è', 'é', 'ê', 'ë', 'ē', 'ė', 'ę'],
