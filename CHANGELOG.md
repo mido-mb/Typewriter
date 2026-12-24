@@ -2,7 +2,7 @@
 
 All notable changes to **Typewriter** are documented in this file.
 
-## [1.0.0] - 2026-11-28
+## [1.4.0] - 2026-12-24  - Standard QWERTY English layout and exact standard Arabic layout (11/11/10 rows, all 28 letters plus ء ى ة) as proper porcelain lever keys with the same raised metal levers, movement and sounds; ڨ پ چ ڤ گ on long-press. - Bottom bar: 123, comma, emoji, space with language name (English / العربية), full stop, enter. No top toolbar buttons added. - Globe language button and big decorated-A button at the same level, symmetrical; Arabic decorative ornament (shadda crown, superscript-alef flourish, tatweel). - Download: https://github.com/mido-mb/Typewriter/releases/download/v1.4.0/Typewriter-1.4.0.apk  ## [1.0.0] - 2026-11-28
 
 ### Added
 - **Unified Open-Source Monorepo**: Combined the Flutter + Kotlin Android IME & Companion App (`app/`) and the React + Three.js 3D Landing Page (`web/`) into `The-habib/Typewriter`.
