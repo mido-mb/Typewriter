@@ -1,0 +1,221 @@
+name: Slim once (1.5.0)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/slim-once.yml']
+permissions:
+  contents: write
+jobs:
+  slim:
+    runs-on: ubuntu-latest
+    env:
+      PASSPHRASE: ${{ secrets.TYPEWRITER_SIGNING_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore cached signing key
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.typewriter-signing
+          key: typewriter-signing-v1
+      - name: Encrypt the existing signing key into the repo
+        run: |
+          test -n "$PASSPHRASE" || { echo '::error::TYPEWRITER_SIGNING_PASSPHRASE secret is missing'; exit 1; }
+          test -f ~/.typewriter-signing/release.jks || { echo '::error::cached signing key not found - refusing to generate a new one'; exit 1; }
+          PW="$(cat ~/.typewriter-signing/password.txt)"
+          keytool -list -v -keystore ~/.typewriter-signing/release.jks -storepass "$PW" -alias typewriter | grep 'SHA256:'
+          mkdir -p app/android/signing
+          tar -C "$HOME" -cf - .typewriter-signing | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:PASSPHRASE -out app/android/signing/release-signing.tar.enc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:PASSPHRASE -in app/android/signing/release-signing.tar.enc | tar -tf -
+          ls -la app/android/signing/
+      - name: Remove Crystal/Blueprint themes and slim assets
+        run: |
+          python3 -m pip install --quiet pillow || true
+          python3 tools/slim_themes.py
+          grep -rn -iE 'crystal|blueprint|MechanismView|mechanismView' app/lib app/test app/android/app/src/main/kotlin || echo 'theme references: none'
+          git diff --stat
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Format, prune unused code, analyze, test
+        working-directory: app
+        run: |
+          flutter pub get
+          dart format lib test || true
+          python3 - <<'PY'
+          import re, subprocess, sys
+          def delete_decl(path, line_no):
+              lines = open(path).read().splitlines(True)
+              start = line_no - 1
+              text = ''.join(lines)
+              # char offset of start line
+              off = sum(len(l) for l in lines[:start])
+              i = off; depth = 0; seen_paren = False
+              while i < len(text):
+                  c = text[i]
+                  if c in '([{': depth += 1; seen_paren = seen_paren or c == '('
+                  elif c in ')]}': depth -= 1
+                  elif c == ';' and depth == 0:
+                      end = i + 1; break
+                  elif c == '{' and depth == 1 and seen_paren:
+                      # method body: consume to matching brace
+                      d = 1; i += 1
+                      while i < len(text) and d:
+                          if text[i] == '{': d += 1
+                          elif text[i] == '}': d -= 1
+                          i += 1
+                      end = i; break
+                  i += 1
+              else:
+                  end = len(text)
+              if end < len(text) and text[end] == '\n': end += 1
+              open(path, 'w').write(text[:off] + text[end:])
+          for attempt in range(15):
+              r = subprocess.run(['flutter', 'analyze'], capture_output=True, text=True)
+              out = r.stdout + r.stderr
+              hits = re.findall(r'•\s+((?:lib|test)/[^:]+):(\d+):\d+\s+•\s+(unused_\w+)', out)
+              print('analyze attempt', attempt, 'rc', r.returncode, 'unused hits', hits)
+              if not hits:
+                  print(out[-4000:])
+                  sys.exit(r.returncode)
+              for path, line, kind in sorted(hits, key=lambda h: -int(h[1])):
+                  delete_decl(path, int(line))
+          print('prune loop did not converge')
+          sys.exit(1)
+          PY
+          dart format lib test || true
+          flutter analyze
+          flutter test
+      - name: Rewrite flutter-ci with stable signing and arm64 slim build
+        run: |
+          python3 - <<'PY'
+          import textwrap
+          ci = textwrap.dedent('''
+              name: Flutter Android CI
+              permissions:
+                contents: write
+              on:
+                push:
+                  branches: [main]
+                  paths:
+                    - 'app/**'
+                    - '.github/workflows/flutter-ci.yml'
+                pull_request:
+                  branches: [main]
+                  paths:
+                    - 'app/**'
+                    - '.github/workflows/flutter-ci.yml'
+                workflow_dispatch:
+              jobs:
+                analyze-test-build:
+                  name: Analyze, Test & Build APK
+                  runs-on: ubuntu-latest
+                  defaults:
+                    run:
+                      working-directory: app
+                  steps:
+                    - uses: actions/checkout@v4
+                    - uses: actions/setup-java@v4
+                      with:
+                        distribution: temurin
+                        java-version: '17'
+                        cache: gradle
+                    - uses: subosito/flutter-action@v2
+                      with:
+                        channel: stable
+                        cache: true
+                    - name: Install Dart dependencies
+                      run: flutter pub get
+                    - name: Run static analysis
+                      run: flutter analyze
+                    - name: Run unit and widget tests
+                      run: flutter test
+                    - name: Restore the one stable signing key
+                      working-directory: .
+                      env:
+                        PASSPHRASE: ${{ secrets.TYPEWRITER_SIGNING_PASSPHRASE }}
+                      run: |
+                        if [ -z "$PASSPHRASE" ]; then echo '::error::TYPEWRITER_SIGNING_PASSPHRASE secret is missing. Refusing to generate a new signing key, which would break updates.'; exit 1; fi
+                        openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:PASSPHRASE -in app/android/signing/release-signing.tar.enc | tar -C "$HOME" -xf -
+                        test -f ~/.typewriter-signing/release.jks
+                        PW="$(cat ~/.typewriter-signing/password.txt)"
+                        echo "::add-mask::$PW"
+                        echo "TYPEWRITER_KEYSTORE=$HOME/.typewriter-signing/release.jks" >> "$GITHUB_ENV"
+                        echo "TYPEWRITER_STORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+                        echo "TYPEWRITER_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
+                        echo "TYPEWRITER_KEY_ALIAS=typewriter" >> "$GITHUB_ENV"
+                    - name: Build slim arm64 release APK
+                      run: flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=build/symbols
+                    - name: Verify signature matches published 1.1.0
+                      working-directory: .
+                      run: |
+                        APK=app/build/app/outputs/flutter-apk/app-release.apk
+                        APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+                        AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+                        curl -sL -o /tmp/Typewriter-1.1.0.apk https://github.com/mido-mb/Typewriter/releases/download/v1.1.0/Typewriter-1.1.0.apk
+                        cert() { "$APKSIGNER" verify --print-certs "$1" 2>/dev/null | grep -oE 'certificate SHA-256 digest: [0-9a-f]+' | head -1 | awk '{print $NF}'; }
+                        NEW=$(cert "$APK"); OLD=$(cert /tmp/Typewriter-1.1.0.apk)
+                        echo "new cert: $NEW"
+                        echo "1.1.0 cert: $OLD"
+                        "$APKSIGNER" verify --verbose "$APK" | grep -E 'Verified using|Number of signers'
+                        test "$NEW" = "$OLD" || { echo '::error::signing certificate changed - updates would fail'; exit 1; }
+                        "$AAPT" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|native-code"
+                        echo "APK size bytes: $(stat -c%s $APK)"
+                        sha256sum "$APK"
+                        unzip -l "$APK" | sort -k1 -n -r | head -20
+                    - name: Upload release APK artifact
+                      uses: actions/upload-artifact@v4
+                      with:
+                        name: typewriter-android-release-apk
+                        path: app/build/app/outputs/flutter-apk/app-release.apk
+                        retention-days: 14
+                    - name: Publish GitHub Release APK
+                      if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+                      working-directory: .
+                      env:
+                        GH_TOKEN: ${{ github.token }}
+                      run: |
+                        VERSION="$(grep '^version:' app/pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)"
+                        cp app/build/app/outputs/flutter-apk/app-release.apk "Typewriter-$VERSION.apk"
+                        NOTES="Slim Classic-only keyboard: Crystal X-Ray and Blueprint themes removed, arm64 build, much smaller APK. Arabic and English layouts, globe language button, decorative A, instant offline translation, pinned clipboard, light/dark, sounds and haptics kept. Same signing key as 1.1.0, so it installs over the top; if Android still says the package is invalid, uninstall the old copy once, then install this one - future updates will install over the top. Original author: The-habib (MIT)."
+                        gh release create "v$VERSION" "Typewriter-$VERSION.apk" --title "Typewriter $VERSION" --notes "$NOTES" || gh release upload "v$VERSION" "Typewriter-$VERSION.apk" --clobber
+              ''')
+          open('.github/workflows/flutter-ci.yml', 'w').write(ci.lstrip('\n'))
+          print('flutter-ci rewritten')
+          PY
+      - name: Changelog and cleanup one-off files
+        run: |
+          python3 - <<'PY'
+          entry = '''## 1.5.0 - 2026-12-24
+
+          - Removed the Crystal X-Ray and Blueprint themes; the Classic keyboard look is now the only view.
+          - Much smaller APK: arm64-only build, obfuscated, minified, shrunk resources and a compressed logo.
+          - Fixed update installs: one stable signing key (the same key that signed 1.1.0) is now kept encrypted in the repo and reused by every build, and CI fails instead of silently generating a new key. If a phone still refuses the update, uninstall the old copy once, then install; future updates install over the top.
+          - Kept: Arabic and English layouts, globe language button, decorative A, instant offline translation, pinned clipboard, light/dark, sounds and haptics. No internet permission.
+
+          '''
+          old = open('CHANGELOG.md').read()
+          if '## 1.5.0' not in old:
+              lines = old.splitlines(True)
+              idx = next((i for i, l in enumerate(lines) if l.startswith('## ')), len(lines))
+              open('CHANGELOG.md', 'w').write(''.join(lines[:idx]) + entry + ''.join(lines[idx:]))
+          print('changelog updated')
+          PY
+          rm -f .github/workflows/diagnose-apk.yml .github/workflows/slim-once.yml tools/slim_themes.py
+          rmdir tools 2>/dev/null || true
+          git diff --stat
+          git status --short
+      - name: Commit and push
+        run: |
+          git config user.name 'mido-mb'
+          git config user.email 'mido-mb@users.noreply.github.com'
+          git add -A
+          git add -f app/android/signing/release-signing.tar.enc
+          git commit -m 'feat: slim Classic-only 1.5.0, stable signing key, arm64 build'
+          git push
