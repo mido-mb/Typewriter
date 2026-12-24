@@ -1,0 +1,29 @@
+name: APK Audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare released APKs
+        run: |
+          set +e
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+          ZIPALIGN=$(ls $ANDROID_HOME/build-tools/*/zipalign | sort -V | tail -1)
+          for V in 1.5.2 1.5.3; do
+            for ABI in arm64-v8a armeabi-v7a; do
+              F="Typewriter-$V-$ABI.apk"
+              curl -sL -o "$F" "https://github.com/mido-mb/Typewriter/releases/download/v$V/$F"
+              echo "===== $F bytes=$(stat -c%s $F)"
+              sha256sum "$F"
+              "$APKSIGNER" verify --verbose --print-certs "$F"
+              echo "apksigner exit: $?"
+              "$AAPT" dump badging "$F" | grep -E "^package|sdkVersion|targetSdkVersion|native-code|uses-feature.*glEs"
+              "$ZIPALIGN" -c -P 16 -v 4 "$F" | tail -2; echo "zipalign16 exit: ${PIPESTATUS[0]}"
+              unzip -l "$F" | grep -E 'lib/|classes.*dex|AndroidManifest'
+              unzip -t "$F" | tail -1
+            done
+          done
