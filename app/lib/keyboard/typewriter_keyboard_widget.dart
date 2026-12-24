@@ -1395,7 +1395,6 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                       itemBuilder: (context, index) {
                         final em = items[index];
                         return GestureDetector(
-                          onLongPress: () => _togglePinClip(clip),
                           onTap: () {
                             _lastAutoCorrectRaw = null;
                             _lastAutoCorrectReplaced = null;
