@@ -22,7 +22,7 @@ interface ReleasePack {
   highlights: readonly string[];
 }
 
-const REPO_URL = 'https://github.com/The-habib/Typewriter';
+const REPO_URL = 'https://github.com/mido-mb/Typewriter';
 const RELEASES_URL = `${REPO_URL}/releases`;
 const ISSUES_URL = `${REPO_URL}/issues`;
 const LOGO_URL = `${import.meta.env.BASE_URL}images/typewriter_logo.png`;
@@ -34,14 +34,14 @@ const RELEASE_PACKS: readonly ReleasePack[] = [
     formats: 'Flutter · Kotlin IME · APK',
     size: 'app/ · v1.0.0',
     summary:
-      'Installable Android InputMethodService + Companion settings app with 7 sampled WAV strikes, 4,770-word prediction, and 3 mechanism views.',
+      'Installable Android InputMethodService + Companion settings app with 7 sampled WAV strikes, 4,770-word prediction, and Classic view.',
     directory: 'app/',
     commands: [
-      'git clone https://github.com/The-habib/Typewriter.git',
+      'git clone https://github.com/mido-mb/Typewriter.git',
       'cd Typewriter/app && flutter pub get && flutter build apk --release',
     ],
     primaryLabel: 'Download APK Releases',
-    primaryHref: RELEASES_URL,
+    primaryHref: 'https://github.com/mido-mb/Typewriter/releases/download/v1.5.0/Typewriter-1.5.0.apk',
     secondaryLabel: 'Browse app/ on GitHub',
     secondaryHref: `${REPO_URL}/tree/main/app`,
     highlights: [
@@ -59,7 +59,7 @@ const RELEASE_PACKS: readonly ReleasePack[] = [
       'Both the Android keyboard application and this interactive 3D landing page live together in one unified GitHub repository.',
     directory: './',
     commands: [
-      'git clone https://github.com/The-habib/Typewriter.git',
+      'git clone https://github.com/mido-mb/Typewriter.git',
       'cd Typewriter && ls app web docs',
     ],
     primaryLabel: 'Star & Clone on GitHub',
@@ -81,7 +81,7 @@ const RELEASE_PACKS: readonly ReleasePack[] = [
       'The scroll-driven 3D CAD stage, anisotropic chrome & porcelain enamel GLSL shaders, dynamic SDF shadows, and 2nd-order spring kinematics.',
     directory: 'web/',
     commands: [
-      'git clone https://github.com/The-habib/Typewriter.git',
+      'git clone https://github.com/mido-mb/Typewriter.git',
       'cd Typewriter/web && npm install && npm run dev',
     ],
     primaryLabel: 'Browse web/ on GitHub',

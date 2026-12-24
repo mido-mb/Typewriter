@@ -49,12 +49,12 @@ const SUBSYSTEMS: readonly SubsystemSpec[] = [
     name: 'Round Keys & Guides',
     subtitle: 'Porcelain dishes framed in chrome rings',
     summary:
-      'Twenty-six round typewriter keys sit in three stepped rows with Voronoi gap-tap forgiveness. Switch between Classic, Crystal X-Ray, and Blueprint views right from the keyboard menu or companion app.',
+      'Twenty-six round typewriter keys sit in three stepped rows with Voronoi gap-tap forgiveness. Arabic and English layouts with a globe language button, decorative A, instant offline translation and pinned clipboard.',
     dialAngle: 90,
     specs: [
       { label: 'Round caps', value: '26 keys' },
       { label: 'Input layers', value: 'ABC / 123 / #+=' },
-      { label: 'Live views', value: 'Classic / Crystal / BP' },
+      { label: 'Keyboard view', value: 'Classic' },
     ],
     preset: 'iso',
   },

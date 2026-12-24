@@ -13,7 +13,7 @@
   <p>
     <a href="https://typewriter-beta.vercel.app/">Live 3D Studio</a> &bull;
     <a href="https://the-habib.github.io/Typewriter/">GitHub Pages</a> &bull;
-    <a href="https://github.com/The-habib/Typewriter/releases/latest">Download Android APK</a> &bull;
+    <a href="https://github.com/mido-mb/Typewriter/releases/download/v1.5.0/Typewriter-1.5.0.apk">Download Android APK</a> &bull;
     <a href="#interactive-mode-explorer">Interactive Modes</a> &bull;
     <a href="#3d-cad-workbench">3D CAD Workbench</a> &bull;
     <a href="#system-architecture">Architecture</a> &bull;
@@ -24,14 +24,14 @@
     <a href="https://typewriter-beta.vercel.app/">
       <img src="https://img.shields.io/badge/Launch-Interactive%203D%20Studio-b51d29?style=for-the-badge&logo=vercel&logoColor=white" alt="Launch Interactive 3D Studio" />
     </a>
-    <a href="https://github.com/The-habib/Typewriter/actions/workflows/flutter-ci.yml">
+    <a href="https://github.com/mido-mb/Typewriter/actions/workflows/flutter-ci.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/The-habib/Typewriter/flutter-ci.yml?branch=main&label=Android%20CI&style=for-the-badge&logo=flutter&logoColor=white&color=02569B" alt="Android CI" />
     </a>
-    <a href="https://github.com/The-habib/Typewriter/actions/workflows/web-ci.yml">
+    <a href="https://github.com/mido-mb/Typewriter/actions/workflows/web-ci.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/The-habib/Typewriter/web-ci.yml?branch=main&label=Web%203D%20CI&style=for-the-badge&logo=threedotjs&logoColor=white&color=14171f" alt="Web 3D CI" />
     </a>
-    <a href="https://github.com/The-habib/Typewriter/releases/latest">
-      <img src="https://img.shields.io/github/v/release/The-habib/Typewriter?style=for-the-badge&color=1b1e25&label=APK%20Release" alt="Latest Release" />
+    <a href="https://github.com/mido-mb/Typewriter/releases/download/v1.5.0/Typewriter-1.5.0.apk">
+      <img src="https://img.shields.io/github/v/release/mido-mb/Typewriter?style=for-the-badge&color=1b1e25&label=APK%20Release" alt="Latest Release" />
     </a>
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge" alt="MIT License" />
@@ -56,13 +56,13 @@
 <div align="center">
   <table>
     <tr>
-      <th align="center" width="50%">Android Mechanism Mode Switcher (<code>Classic</code> &bull; <code>Crystal</code> &bull; <code>Blueprint</code>)</th>
+      <th align="center" width="50%">Android Classic Keyboard (Arabic + English, 1.5.0, 16.8 MB)</th>
       <th align="center" width="50%">Three.js + GLSL 3D Studio (<code>Full Keys</code> &bull; <code>Split X-Ray</code> &bull; <code>Inside</code> &bull; <code>Exploded</code>)</th>
     </tr>
     <tr>
       <td align="center">
         <a href="#interactive-mode-explorer">
-          <img src="docs/assets/preview-android-modes.gif" alt="Live Android mode switching between Classic, Crystal X-Ray, and Blueprint" width="100%" />
+          <img src="docs/assets/preview-android-modes.gif" alt="Live Android Classic keyboard" width="100%" />
         </a>
         <br />
         <sub>Swipe live inside Android via the Companion App or Quick Studio Menu (<code>&#8862;</code>)</sub>
@@ -86,7 +86,7 @@ Most retro keyboard skins are flat textures pasted over generic keys. **Typewrit
 
 | Subproject | Stack | Role |
 | :--- | :--- | :--- |
-| **[`app/`](app/)** | **Flutter + Kotlin** | Native Android `InputMethodService` keyboard + Companion App (`Classic`, `Crystal X-Ray`, `Blueprint`, `0.25×` Slow-Mo) |
+| **[`app/`](app/)** | **Flutter + Kotlin** | Native Android `InputMethodService` keyboard + Companion App (`Classic`, `0.25×` Slow-Mo) |
 | **[`web/`](web/)** | **React 19 + Three.js + GLSL** | Parametric 3D CAD showcase, procedural shaders, 6-tier explode choreography, and hybrid Web Audio synth |
 
 ---
@@ -101,7 +101,7 @@ Explore all four updated screens from the **`app/`** build—plus click any expa
       <td align="center" width="25%">
         <img src="docs/screenshots/companion-and-ime.png" alt="Typewriter Companion Studio and Classic IME" width="210" />
         <br />
-        <sub><strong>Companion Studio</strong><br /><code>Classic &#124; Crystal &#124; Blueprint</code> &amp; <code>Slow-Mo</code></sub>
+        <sub><strong>Companion Studio</strong><br /><code>Classic</code> &amp; <code>Slow-Mo</code></sub>
       </td>
       <td align="center" width="25%">
         <img src="docs/screenshots/ime-predictions.png" alt="Typewriter 3-slot offline prediction bar" width="210" />
@@ -109,14 +109,14 @@ Explore all four updated screens from the **`app/`** build—plus click any expa
         <sub><strong>Offline Predictions</strong><br />4,770-word local trie &amp; autocorrect</sub>
       </td>
       <td align="center" width="25%">
-        <img src="docs/screenshots/ime-dark-host.png" alt="Crystal X-Ray translucent keycaps showing lever bars and springs" width="210" />
+        <img src="docs/screenshots/ime-predictions.png" alt="Classic keyboard with live word predictions" width="210" />
         <br />
-        <sub><strong>Crystal X-Ray (0.25&times;)</strong><br />Acrylic caps &amp; twin 12-turn springs</sub>
+        <sub><strong>Predictions</strong><br />Live word suggestions above the keys</sub>
       </td>
       <td align="center" width="25%">
-        <img src="docs/screenshots/ime-blueprint.png" alt="Blueprint engineering view showing gimbal C-arcs and lever bars" width="210" />
+        <img src="docs/screenshots/companion-and-ime.png" alt="Companion app and Classic keyboard" width="210" />
         <br />
-        <sub><strong>Blueprint Mode</strong><br />Split C-arcs, Z-strut &amp; torsion bail</sub>
+        <sub><strong>Companion App</strong><br />Setup, test box and settings</sub>
       </td>
     </tr>
   </table>
@@ -127,12 +127,12 @@ Explore all four updated screens from the **`app/`** build—plus click any expa
 
 - **Porcelain &amp; Chrome Bezels:** Concave ivory caps, crimson `#b51d29` Backspace (`⌫`), brushed steel side bezels, and exposed twin Spacebar coil springs.
 - **Timing Curve:** `44 ms` plunge down &rarr; `46 ms` bottom dwell &rarr; `118 ms` spring return (`56 / 54 / 145 ms` on Spacebar, Return, Shift, Backspace) with sympathetic neighbor tremor across the 17 steel bars.
-- **Companion Control Deck:** Instant toggles for **Classic / Crystal / Blueprint**, **0.25× Slow-Mo**, sound volume, 3 haptic weights (*Off / Crisp / Heavy*), and a live test input sandbox.
+- **Companion Control Deck:** Instant toggles for **0.25× Slow-Mo**, sound volume, 3 haptic weights (*Off / Crisp / Heavy*), and a live test input sandbox.
 
 </details>
 
 <details>
-<summary><strong>2. Crystal X-Ray &amp; <code>0.25&times;</code> Slow-Mo Inspection</strong> &mdash; See every lever move beneath transparent keycaps</summary>
+<summary><strong>2. <code>0.25&times;</code> Slow-Mo Inspection</strong> &mdash; See every lever move in slow motion</summary>
 
 - Replaces opaque ivory surfaces with optical glass rims so you can watch key plungers engage the vertical lever bars, bolted Shift slider blocks, and dual Spacebar return springs during live typing.
 - Enabling **`0.25×` Slow-Mo** from either the Companion header pill or the in-keyboard Quick Studio Menu (`⊞`) stretches the full kinematic envelope to 4× slow motion for mechanical verification.
@@ -140,7 +140,7 @@ Explore all four updated screens from the **`app/`** build—plus click any expa
 </details>
 
 <details>
-<summary><strong>3. Blueprint Undercarriage Mode</strong> &mdash; Pure mechanical schematic without keycap shells</summary>
+<summary><strong>3. Classic Undercarriage</strong> &mdash; Steel levers, springs and gimbal rings under every key</summary>
 
 - Strips away the keycap housings completely to expose the **split gimbal C-arc cradles**, **hourglass Z-strut stabilizers**, **Return oval cradle**, and **17-bar crossbar pivot comb**.
 - Preserves crisp key legend callouts (`Q–P`, `123`, `EMOJI`) in an overhead engineering drafting layout.
@@ -187,7 +187,7 @@ Explore all four updated screens from the **`app/`** build—plus click any expa
 ```mermaid
 flowchart LR
     T["Touch &amp; Gesture Input<br/>(Pointer / Trackpad / Swipe)"] --> P["Flutter CustomPainter<br/>&amp; KeyboardPhysicsController"]
-    P -->|"classic / crystal / blueprint"| V["3 Live Render Modes<br/>(44 / 46 / 118 ms + 0.25x Slow-Mo)"]
+    P -->|"classic"| V["Classic Render Mode<br/>(+ 0.25x Slow-Mo)"]
     T --> E["Offline PredictionEngine<br/>(4,770-word en_common.txt + Bigrams)"]
     E --> B["MethodChannel Bridge<br/>(typewriter/keyboard)"]
     P --> B
@@ -215,7 +215,7 @@ flowchart LR
 | **Immediate Backspace after Autocorrect** | Undoes autocorrection and restores your original raw token |
 | **Chorded `Shift` / `123` Drag** | Hold Shift or `123`, slide onto any target key, release to commit &amp; revert |
 | **Long-Press Letter Key** | Opens accented character alternates popup |
-| **Quick Studio Menu (`⊞`)** | Live-switch `Classic / Crystal / Blueprint`, toggle `0.25× Slow-Mo`, open 15-clip Clipboard, or launch Companion |
+| **Quick Studio Menu (`⊞`)** | Toggle `0.25× Slow-Mo`, open 15-clip Clipboard, or launch Companion |
 
 </details>
 
@@ -247,7 +247,7 @@ Typewriter/
 ├── app/                     # Flutter + Kotlin Android IME & Companion Settings App
 │   ├── android/             # TypewriterInputMethodService, SoundPool & Haptics engine
 │   ├── assets/              # Official logo, Arvo fonts, 4,770-word en_common.txt corpus
-│   ├── lib/                 # Parametric CustomPainter (Classic/Crystal/Blueprint), physics, predictions
+│   ├── lib/                 # Parametric CustomPainter (Classic), physics, predictions
 │   └── test/                # Widget & physics verification suite
 ├── web/                     # React 19 + Three.js + GLSL Landing Page & Interactive 3D Workbench
 │   ├── public/              # Favicons, PWA manifest, updated OG social card, WAVs, synced screenshots
@@ -268,11 +268,11 @@ Typewriter/
 
 ### 1. Install or Build the Android IME (`app/`)
 
-- **Fastest Install:** Download the signed APK from [**Latest Releases**](https://github.com/The-habib/Typewriter/releases/latest).
+- **Fastest Install:** Download [**Typewriter 1.5.0 (16.8 MB, arm64)**](https://github.com/mido-mb/Typewriter/releases/download/v1.5.0/Typewriter-1.5.0.apk). Same signing key as 1.1.0; if Android says the package is invalid, uninstall the old copy once, then install - future updates install over the top.
 - **Build from Source** *(Flutter `>= 3.x`, Dart `^3.14.0`, Android SDK, Java 17)*:
 
 ```bash
-git clone https://github.com/The-habib/Typewriter.git
+git clone https://github.com/mido-mb/Typewriter.git
 cd Typewriter/app
 flutter pub get
 flutter analyze
@@ -307,7 +307,7 @@ npm run build     # Production bundle -> web/dist/
 
 <div align="center">
   <br />
-  <a href="https://github.com/The-habib/Typewriter/stargazers">
+  <a href="https://github.com/mido-mb/Typewriter/stargazers">
     <strong>⭐ If Typewriter inspires you, star the repository and try the Live 3D Workbench!</strong>
   </a>
 </div>
