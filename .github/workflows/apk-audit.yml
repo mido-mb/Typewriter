@@ -13,9 +13,9 @@ jobs:
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
           ZIPALIGN=$(ls $ANDROID_HOME/build-tools/*/zipalign | sort -V | tail -1)
-          for V in 1.5.2 1.5.3; do
-            for ABI in arm64-v8a armeabi-v7a; do
-              F="Typewriter-$V-$ABI.apk"
+          for V in 1.5.4; do
+            for ABI in universal arm64-v8a armeabi-v7a; do
+              if [ "$ABI" = universal ]; then F="Typewriter-$V.apk"; else F="Typewriter-$V-$ABI.apk"; fi
               curl -sL -o "$F" "https://github.com/mido-mb/Typewriter/releases/download/v$V/$F"
               echo "===== $F bytes=$(stat -c%s $F)"
               sha256sum "$F"
