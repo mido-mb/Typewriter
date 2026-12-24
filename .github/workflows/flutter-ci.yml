@@ -10,10 +10,10 @@ on:
       - 'app/**'
       - '.github/workflows/flutter-ci.yml'
     pull_request:
-        branches: [main]
+      branches: [main]
       paths:
         - 'app/**'
-      - '.github/workflows/flutter-ci.yml'
+        - '.github/workflows/flutter-ci.yml'
     workflow_dispatch:
 
 jobs:
