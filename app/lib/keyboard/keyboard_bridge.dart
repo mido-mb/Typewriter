@@ -16,6 +16,7 @@ class KeyboardPreferences {
   final bool arabicLanguage;
   final bool decorativeFont;
   final bool instantTranslate;
+  final String pinnedClipboard;
 
   const KeyboardPreferences({
     this.soundEnabled = true,
@@ -32,6 +33,7 @@ class KeyboardPreferences {
     this.arabicLanguage = false,
     this.decorativeFont = false,
     this.instantTranslate = false,
+    this.pinnedClipboard = '',
   });
 
   MechanismView get viewMode => MechanismView.values[mechanismView.clamp(0, 2)];
@@ -52,6 +54,7 @@ class KeyboardPreferences {
       arabicLanguage: (map['arabicLanguage'] as bool?) ?? false,
       decorativeFont: (map['decorativeFont'] as bool?) ?? false,
       instantTranslate: (map['instantTranslate'] as bool?) ?? false,
+      pinnedClipboard: (map['pinnedClipboard'] as String?) ?? '',
     );
   }
 
@@ -70,6 +73,7 @@ class KeyboardPreferences {
     bool? arabicLanguage,
     bool? decorativeFont,
     bool? instantTranslate,
+    String? pinnedClipboard,
   }) {
     return KeyboardPreferences(
       soundEnabled: soundEnabled ?? this.soundEnabled,
@@ -86,6 +90,7 @@ class KeyboardPreferences {
       arabicLanguage: arabicLanguage ?? this.arabicLanguage,
       decorativeFont: decorativeFont ?? this.decorativeFont,
       instantTranslate: instantTranslate ?? this.instantTranslate,
+      pinnedClipboard: pinnedClipboard ?? this.pinnedClipboard,
     );
   }
 }

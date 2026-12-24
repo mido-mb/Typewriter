@@ -147,6 +147,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   void initState() {
     super.initState();
     _prefs = widget.initialPreferences;
+    if (_prefs.arabicLanguage) _layer = KeyboardLayer.arabic;
     _editorCtx = widget.initialEditorContext;
     _shadowBeforeCursor = _editorCtx.textBeforeCursor;
     _physics = KeyboardPhysicsController()..slowMo = _prefs.slowMo;
@@ -429,7 +430,9 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     if (id == 'mode') {
       _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
       setState(() {
-        _layer = _layer == KeyboardLayer.abc ? KeyboardLayer.num : KeyboardLayer.abc;
+        _layer = (_layer == KeyboardLayer.num || _layer == KeyboardLayer.sym)
+            ? (_prefs.arabicLanguage ? KeyboardLayer.arabic : KeyboardLayer.abc)
+            : KeyboardLayer.num;
         _emojiOpen = false;
         _quickMenuOpen = false;
         _clipboardOpen = false;
@@ -452,6 +455,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
             _shifted = !_shifted;
           }
           _lastShiftTap = now;
+        } else if (_layer == KeyboardLayer.arabic) {
+          _layer = KeyboardLayer.arabicShift;
+        } else if (_layer == KeyboardLayer.arabicShift) {
+          _layer = KeyboardLayer.arabic;
         } else if (_layer == KeyboardLayer.num) {
           _layer = KeyboardLayer.sym;
         } else {
@@ -487,13 +494,17 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     }
     _lastCommitWasPredictionSpace = false;
 
-    _applyShadowCommit(ch);
-    _dispatchKeyAction(action: 'commit', text: ch, sound: 'key');
+    final outCh = _prefs.decorativeFont ? decorateText(ch) : ch;
+    _applyShadowCommit(outCh);
+    _dispatchKeyAction(action: 'commit', text: outCh, sound: 'key');
 
     if (_layer == KeyboardLayer.abc && _shifted && !_capsLock) {
       setState(() {
         _shifted = false;
       });
+    }
+    if (_layer == KeyboardLayer.arabicShift) {
+      setState(() => _layer = KeyboardLayer.arabic);
     }
   }
 
@@ -525,6 +536,28 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
     _spaceInsertedProvisional = true;
     _lastCommitWasPredictionSpace = false;
 
+    if (_prefs.instantTranslate &&
+        !_editorCtx.isPassword &&
+        !_editorCtx.noSuggestions) {
+      final trMatch =
+          RegExp(r"([A-Za-z'’]+|[\u0621-\u064A]+)$").firstMatch(_shadowBeforeCursor);
+      if (trMatch != null) {
+        final translated = translateWordOffline(trMatch.group(1)!);
+        if (translated != null) {
+          final out = _prefs.decorativeFont
+              ? decorateText(translated)
+              : translated;
+          _applyShadowReplaceWord('$out ');
+          _dispatchKeyAction(
+            action: 'replaceWord',
+            text: '$out ',
+            sound: 'space',
+            heavy: true,
+          );
+          return;
+        }
+      }
+    }
     final tokenMatch = RegExp(r"([A-Za-z'’]+)$").firstMatch(_shadowBeforeCursor);
     if (_prefs.autoCorrectOnSpace &&
         !_editorCtx.isPassword &&
@@ -880,6 +913,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                           capsLock: _capsLock,
                           actionLabel: _editorCtx.actionLabel,
                           mechanismView: _prefs.viewMode,
+                          darkMode: _prefs.darkMode,
                         ),
                       ),
                     ),
@@ -948,6 +982,112 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                ),
+
+                // Red dot (top-left): Arabic / English language switch
+                Positioned(
+                  top: 142 * sy,
+                  left: 22 * u,
+                  child: Semantics(
+                    button: true,
+                    label: _prefs.arabicLanguage
+                        ? 'Switch to English'
+                        : 'Switch to Arabic',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
+                        final next = !_prefs.arabicLanguage;
+                        setState(() {
+                          _layer = next
+                              ? KeyboardLayer.arabic
+                              : KeyboardLayer.abc;
+                          _shifted = false;
+                          _capsLock = false;
+                        });
+                        unawaited(_updatePref('arabicLanguage', next,
+                            _prefs.copyWith(arabicLanguage: next)));
+                      },
+                      child: Container(
+                        width: 64 * u,
+                        height: 64 * u,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFD61C33),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              width: 2.5 * u),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.28),
+                                blurRadius: 10 * u,
+                                offset: Offset(0, 4 * u)),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          _prefs.arabicLanguage ? 'EN' : 'ع',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: (_prefs.arabicLanguage ? 24 : 34) * u,
+                            fontWeight: FontWeight.w700,
+                            height: 1.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // Yellow dot (top-right): decorative font toggle
+                Positioned(
+                  top: 142 * sy,
+                  right: 22 * u,
+                  child: Semantics(
+                    button: true,
+                    label: _prefs.decorativeFont
+                        ? 'Decorative font on, tap to turn off'
+                        : 'Decorative font off, tap to turn on',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
+                        final next = !_prefs.decorativeFont;
+                        unawaited(_updatePref('decorativeFont', next,
+                            _prefs.copyWith(decorativeFont: next)));
+                      },
+                      child: Container(
+                        width: 64 * u,
+                        height: 64 * u,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _prefs.decorativeFont
+                              ? const Color(0xFFFFC400)
+                              : const Color(0xFFF5C542).withValues(alpha: 0.55),
+                          border: Border.all(
+                              color: _prefs.decorativeFont
+                                  ? const Color(0xFF20222A)
+                                  : Colors.white.withValues(alpha: 0.85),
+                              width: (_prefs.decorativeFont ? 4.0 : 2.5) * u),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.28),
+                                blurRadius: 10 * u,
+                                offset: Offset(0, 4 * u)),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '𝐀',
+                          style: TextStyle(
+                            color: const Color(0xFF20222A),
+                            fontSize: 30 * u,
+                            fontWeight: FontWeight.w700,
+                            height: 1.0,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1255,6 +1395,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                       itemBuilder: (context, index) {
                         final em = items[index];
                         return GestureDetector(
+                          onLongPress: () => _togglePinClip(clip),
                           onTap: () {
                             _lastAutoCorrectRaw = null;
                             _lastAutoCorrectReplaced = null;
@@ -1280,6 +1421,25 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
         ),
       ),
     );
+  }
+
+  List<String> get _pinnedClips => _prefs.pinnedClipboard.isEmpty
+      ? const []
+      : _prefs.pinnedClipboard.split('\u0001');
+  List<String> get _displayClips => [
+        ..._pinnedClips,
+        ..._clipboardItems.where((c) => !_pinnedClips.contains(c)),
+      ];
+  void _togglePinClip(String clip) {
+    final pins = [..._pinnedClips];
+    if (pins.contains(clip)) {
+      pins.remove(clip);
+    } else {
+      pins.insert(0, clip);
+    }
+    final joined = pins.join('\u0001');
+    unawaited(_updatePref(
+        'pinnedClipboard', joined, _prefs.copyWith(pinnedClipboard: joined)));
   }
 
   Widget _buildClipboardDrawer(double u, double sy) {
@@ -1374,7 +1534,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
             ),
             SizedBox(height: 18 * sy),
             Expanded(
-              child: _clipboardItems.isEmpty
+              child: _displayClips.isEmpty
                   ? Center(
                       child: Text(
                         'Copied text clips will appear here',
@@ -1385,11 +1545,13 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                       ),
                     )
                   : ListView.separated(
-                      itemCount: _clipboardItems.length,
+                      itemCount: _displayClips.length,
                       separatorBuilder: (_, _) => SizedBox(height: 12 * sy),
                       itemBuilder: (context, index) {
-                        final clip = _clipboardItems[index];
+                        final clip = _displayClips[index];
+                        final isPinned = _pinnedClips.contains(clip);
                         return GestureDetector(
+                          onLongPress: () => _togglePinClip(clip),
                           onTap: () {
                             _lastAutoCorrectRaw = null;
                             _lastAutoCorrectReplaced = null;
@@ -1412,7 +1574,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                               border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
                             ),
                             child: Text(
-                              clip,
+                              isPinned ? '📌 $clip' : clip,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
