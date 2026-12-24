@@ -181,12 +181,23 @@ const Map<String, List<String>> kAccentAlternates = {
   'ي': ['ئ', 'ى'],
   'ة': ['ه'],
   'ه': ['ة'],
+  'د': ['ذ'],
+  'ت': ['ط'],
+  'ض': ['ظ'],
+  'ق': ['ڨ'],
+  'ب': ['پ'],
+  'ج': ['چ'],
+  'ف': ['ڤ'],
+  'ك': ['گ'],
 };
 
 /// Decorative Unicode letterforms (mathematical bold serif, like the
 /// typewriter key legends). Arabic has no equivalent decorative alphabet
-/// in Unicode, so Arabic letters get a tatweel (kashida) stretch where it
-/// joins safely; non-joining letters are left unchanged.
+/// in Unicode, so Arabic letters get their own ornament instead: a
+/// shadda crown on joining letters plus a tatweel (kashida) stretch
+/// where it joins safely, and a superscript-alef flourish on
+/// non-joining letters. Every Arabic letter is decorated, not only
+/// stretched.
 String decorateText(String input) {
   const upper = '𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙';
   const lower = '𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳';
@@ -194,7 +205,8 @@ String decorateText(String input) {
   final up = upper.runes.toList();
   final lo = lower.runes.toList();
   final dg = digits.runes.toList();
-  const joining = 'بتثجحخسشصضطظعغفقكلمنهيئ';
+  const joining = 'بتثجحخسشصضطظعغفقكلمنهيئڨپچڤگ';
+  const arabicLetters = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةؤئءآأإٱڨپچڤگ';
   final out = StringBuffer();
   final runes = input.runes.toList();
   for (var i = 0; i < runes.length; i++) {
@@ -207,11 +219,16 @@ String decorateText(String input) {
       out.writeCharCode(dg[r - 0x30]);
     } else {
       out.writeCharCode(r);
-      if (joining.contains(String.fromCharCode(r)) &&
-          i + 1 < runes.length &&
-          runes[i + 1] >= 0x621 &&
-          runes[i + 1] <= 0x64A) {
-        out.write('ـ');
+      final ch = String.fromCharCode(r);
+      if (arabicLetters.contains(ch)) {
+        // Arabic ornament: shadda crown on joining letters,
+        // superscript-alef flourish on non-joining letters.
+        out.write(joining.contains(ch) ? '\u0651' : '\u0670');
+        if (joining.contains(ch) &&
+            i + 1 < runes.length &&
+            arabicLetters.contains(String.fromCharCode(runes[i + 1]))) {
+          out.write('ـ');
+        }
       }
     }
   }

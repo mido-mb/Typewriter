@@ -48,6 +48,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   DateTime? _lastSpaceTap;
 
   bool _emojiOpen = false;
+  String? _extraArabicPressed;
   bool _quickMenuOpen = false;
   bool _clipboardOpen = false;
   List<String> _clipboardItems = const [];
@@ -986,7 +987,8 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                   ),
                 ),
 
-                // Red dot (top-left): Arabic / English language switch
+                // Globe (top-left): Arabic / English language switch. Same size,
+                // level and offset as the decorative button opposite it.
                 Positioned(
                   top: 142 * sy,
                   left: 22 * u,
@@ -1027,20 +1029,17 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                           ],
                         ),
                         alignment: Alignment.center,
-                        child: Text(
-                          _prefs.arabicLanguage ? 'EN' : 'ع',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: (_prefs.arabicLanguage ? 24 : 34) * u,
-                            fontWeight: FontWeight.w700,
-                            height: 1.0,
-                          ),
+                        child: Icon(
+                          Icons.language_rounded,
+                          size: 42 * u,
+                          color: Colors.white,
                         ),
                       ),
                     ),
                   ),
                 ),
-                // Yellow dot (top-right): decorative font toggle
+                // Decorated A (top-right): decorative font toggle, symmetrical
+                // with the globe language button (same top, size and offset).
                 Positioned(
                   top: 142 * sy,
                   right: 22 * u,
@@ -1079,10 +1078,10 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          '𝐀',
+                          '𝐀','
                           style: TextStyle(
                             color: const Color(0xFF20222A),
-                            fontSize: 30 * u,
+                            fontSize: 40 * u,
                             fontWeight: FontWeight.w700,
                             height: 1.0,
                           ),
@@ -1092,6 +1091,84 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                   ),
                 ),
 
+                // Extra Arabic keys: the 26 porcelain keys hold 25 of the 28
+                // letters plus ة, so ذ ط ظ get their own round keys in the
+                // free strip above row 1. Same porcelain look, press dip,
+                // sound and commit path as the main keys; nothing moves.
+                if (_layer == KeyboardLayer.arabic)
+                  Positioned(
+                    top: 148 * sy,
+                    left: 0,
+                    right: 0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final ch in const ['ذ', 'ط', 'ظ']) ...[
+                          Semantics(
+                            button: true,
+                            label: ch,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTapDown: (_) =>
+                                  setState(() => _extraArabicPressed = ch),
+                              onTapCancel: () =>
+                                  setState(() => _extraArabicPressed = null),
+                              onTapUp: (_) {
+                                setState(() => _extraArabicPressed = null);
+                                final outCh = _prefs.decorativeFont
+                                    ? decorateText(ch)
+                                    : ch;
+                                _lastAutoCorrectRaw = null;
+                                _lastAutoCorrectReplaced = null;
+                                _lastCommitWasPredictionSpace = false;
+                                _applyShadowCommit(outCh);
+                                _dispatchKeyAction(
+                                    action: 'commit',
+                                    text: outCh,
+                                    sound: 'key');
+                              },
+                              child: AnimatedScale(
+                                scale: _extraArabicPressed == ch ? 0.88 : 1.0,
+                                duration: const Duration(milliseconds: 90),
+                                curve: Curves.easeOut,
+                                child: Container(
+                                  width: 92 * u,
+                                  height: 92 * u,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xFFF7F1E3),
+                                    border: Border.all(
+                                        color: const Color(0xFF9AA0AE),
+                                        width: 3 * u),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.28),
+                                          blurRadius: 10 * u,
+                                          offset: Offset(0, 4 * u)),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    _prefs.decorativeFont
+                                        ? decorateText(ch)
+                                        : ch,
+                                    style: TextStyle(
+                                      color: const Color(0xFF20222A),
+                                      fontSize: 44 * u,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.0,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 22 * u),
+                        ],
+                      ],
+                    ),
+                  ),
                 // Accent Popover Overlay
                 if (_accentOwnerKeyId != null && _accentOptions.isNotEmpty)
                   _buildAccentPopover(u, sy),

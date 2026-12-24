@@ -89,4 +89,4 @@ jobs:
         run: |
           VERSION="$(grep '^version:' app/pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)"
           cp app/build/app/outputs/flutter-apk/app-release.apk "Typewriter-$VERSION.apk"
-          gh release create "v$VERSION" "Typewriter-$VERSION.apk" --title "Typewriter $VERSION" --notes "Arabic/English switch (red dot), decorative font (yellow dot), dark mode, offline instant translation, pinned clipboard. Original author: The-habib (MIT)." || gh release upload "v$VERSION" "Typewriter-$VERSION.apk" --clobber
+          gh release create "v$VERSION" "Typewriter-$VERSION.apk" --title "Typewriter $VERSION" --notes "All 28 Arabic letters on the main Arabic layer (extra ذ ط ظ keys, plus ڨ پ چ ڤ گ on long-press), globe language button and decorated-A button side by side at the same level, Arabic decorative ornament (shadda crown, superscript-alef flourish and tatweel), dark mode, offline instant translation, pinned clipboard. Original author: The-habib (MIT)." || gh release upload "v$VERSION" "Typewriter-$VERSION.apk" --clobber
