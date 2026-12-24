@@ -1102,7 +1102,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                 // letters plus ة, so ذ ط ظ get their own round keys in the
                 // free strip above row 1. Same porcelain look, press dip,
                 // sound and commit path as the main keys; nothing moves.
-                if (false)
+                if (_extraArabicPressed != null)
                   Positioned(
                     top: 148 * sy,
                     left: 0,
