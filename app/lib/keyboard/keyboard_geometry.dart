@@ -75,7 +75,7 @@ class KeyDef {
       Rect.fromCenter(center: Offset(x, y), width: w + 10.0, height: h + 26.0);
 }
 
-enum KeyboardLayer { abc, num, sym, arabic, arabicShift }
+enum KeyboardLayer { abc, num, sym, arabic, arabicShift, numArabic, symArabic }
 
 class LayerConfig {
   final List<String> r1;
@@ -122,23 +122,21 @@ const Map<KeyboardLayer, LayerConfig> kKeyboardLayers = {
   ),
   KeyboardLayer.num: LayerConfig(
     r1: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
-    r2: ['-', '/', ':', ';', '(', ')', r'$', '@', '”'],
-    r3: ['.', ',', '&', '?', '!', '‘', '’'],
-    shiftText: '#+=',
+    r2: ['@', '#', r'$', '_', '&', '-', '+', '(', ')', '/'],
+    r3: ['*', '"', "'", ':', ';', '!', '?'],
+    shiftText: r'=\<',
     modeLabel: 'ABC',
     modeNumStyle: false,
   ),
   KeyboardLayer.sym: LayerConfig(
     r1: ['[', ']', '{', '}', '#', '%', '^', '*', '+', '='],
-    r2: ['_', '\\', '|', '~', '<', '>', '€', '£', '¥'],
-    r3: ['.', ',', '&', '?', '!', '‘', '’'],
+    r2: ['_', '\\', '|', '~', '<', '>', '€', '£', '¥', '¢'],
+    r3: ['*', '"', "'", ':', ';', '!', '?'],
     shiftText: '123',
     modeLabel: 'ABC',
     modeNumStyle: false,
   ),
-};
-
-const Map<String, List<String>> kAccentAlternates = {
+KeyboardLayer.numArabic: LayerConfig(     r1: ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '٠', '.'],     r2: ['@', '#', r'$', '_', '&', '-', '+', '(', ')', '/'],     r3: ['*', '"', "'", ':', '؛', '!', '؟'],     shiftText: r'=\<',     modeLabel: 'أبج',     modeNumStyle: false,   ),   KeyboardLayer.symArabic: LayerConfig(     r1: ['[', ']', '{', '}', '#', '%', '^', '*', '+', '=', '.'],     r2: ['_', '\', '|', '~', '<', '>', '€', '£', '¥', '¢'],     r3: ['*', '"', "'", ':', '؛', '!', '؟'],     shiftText: '١٢٣',     modeLabel: 'أبج',     modeNumStyle: false,   ), }; const Map<String, List<String>> kAccentAlternates = {
   'Q': ['1'],
   'W': ['2'],
   'E': ['3', 'è', 'é', 'ê', 'ë', 'ē', 'ė', 'ę'],
@@ -802,8 +800,8 @@ final List<KeyDef> kStandardKeyDefs = [
       _ => _moved(k, _stdX(k), 116),
     },
 ];
-bool kArabicGeometry = false;
-List<KeyDef> get kKeyDefs => kArabicGeometry ? kArabicKeyDefs : kStandardKeyDefs;
+bool kArabicGeometry = false; int kSymbolsGeometry = 0; // 0 none, 1 English symbols, 2 Arabic symbols
+List<KeyDef> get kKeyDefs => kSymbolsGeometry == 2     ? kNumArKeyDefs     : kSymbolsGeometry == 1     ? kNumEnKeyDefs     : kArabicGeometry     ? kArabicKeyDefs     : kStandardKeyDefs; List<KeyDef> _symbolsKeyDefs(bool arabic) => [   for (int i = 0; i < (arabic ? 11 : 10); i++)     KeyDef(       id: 'r1_$i', row: 0, col: i,       x: arabic ? 60.0 + 120.0 * i : 66.0 + 132.0 * i, y: 365,       w: arabic ? 104 : 116, h: 116, bars: [i % 17],       stem: StemDef(x: arabic ? 60.0 + 120.0 * i : 66.0 + 132.0 * i, len: 112),     ),   for (int i = 0; i < 10; i++)     KeyDef(       id: 'r2_$i', row: 1, col: i, x: 66.0 + 132.0 * i, y: 500,       w: 116, h: 116, bars: [(i * 2) % 17],       stem: StemDef(x: 66.0 + 132.0 * i, len: 94),     ),   ...kStandardKeyDefs.where((k) => k.row >= 2), ]; final List<KeyDef> kNumEnKeyDefs = _symbolsKeyDefs(false); final List<KeyDef> kNumArKeyDefs = _symbolsKeyDefs(true);
 final List<KeyDef> kArabicKeyDefs = [
   for (int i = 0; i < 11; i++)
     KeyDef(
