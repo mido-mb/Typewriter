@@ -187,9 +187,9 @@ const SPEC_ROWS: ReadonlyArray<{
   {
     index: '05',
     parameter: 'Kinematics Engine',
-    value: '44 / 46 / 118 ms',
+    value: '44 / 118 ms',
     highlight: '0.25× Slow-Mo',
-    notes: 'Real-time spring-damper physics across Classic, Crystal, and Blueprint modes',
+    notes: 'Real-time spring-damper physics in Classic mode',
     indentClass: 'lg:ml-0 lg:mr-14',
   },
   {
@@ -229,7 +229,7 @@ const ANDROID_SCREENSHOTS = [
   {
     src: `${BASE}images/screenshots/companion-and-ime.png`,
     title: 'Companion Studio & Classic Mode',
-    caption: 'Guided 2-step setup, Classic / Crystal / Blueprint mode switcher, 0.25× Slow-Mo toggle, and live test box.',
+    caption: 'Guided 2-step setup, Classic keyboard, 0.25× Slow-Mo toggle, and live test box.',
   },
   {
     src: `${BASE}images/screenshots/ime-predictions.png`,
@@ -237,14 +237,14 @@ const ANDROID_SCREENSHOTS = [
     caption: 'On-device 3-slot prediction ribbon and autocorrect anchored cleanly above the 17 milled steel lever slots.',
   },
   {
-    src: `${BASE}images/screenshots/ime-dark-host.png`,
-    title: 'Crystal X-Ray (0.25× Slow-Mo)',
-    caption: 'Translucent acrylic-glass keycaps expose every steel lever linkage and twin 12-turn Spacebar coil springs.',
+    src: `${BASE}images/screenshots/ime-predictions.png`,
+    title: 'Classic Mechanics (0.25× Slow-Mo)',
+    caption: 'Steel lever linkage and Spacebar springs under the Classic porcelain keycaps.',
   },
   {
-    src: `${BASE}images/screenshots/ime-blueprint.png`,
-    title: 'Blueprint Engineering View',
-    caption: 'Pure chassis schematic isolating split gimbal C-arcs, hourglass Z-strut, and Spacebar torsion bail.',
+    src: `${BASE}images/screenshots/companion-and-ime.png`,
+    title: 'Classic Undercarriage',
+    caption: 'Split gimbal C-arcs, hourglass Z-strut, and Spacebar torsion bail under every key.',
   },
 ] as const;
 
@@ -825,7 +825,7 @@ export const EngineeringDossier = memo(function EngineeringDossier({
                     'Chorded Shift & 123 drag + long-press accents',
                     'Categorized Emoji drawer & 15-item Clipboard',
                     'Integrated Android Voice Recognition input',
-                    'Classic, Crystal X-Ray & Blueprint views',
+                    'Classic view · Arabic + English layouts',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <CheckCircle2
@@ -873,7 +873,7 @@ export const EngineeringDossier = memo(function EngineeringDossier({
                 Typewriter Technical Specifications
               </h3>
               <span className="font-mono text-[12px] font-medium text-[#3b4455]">
-                v1.0.0 · Android IME + 3D Studio
+                v1.5.0 · 16.8 MB · Android IME + 3D Studio
               </span>
             </div>
 
