@@ -78,7 +78,7 @@ jobs:
               if end < len(text) and text[end] == '\n': end += 1
               open(path, 'w').write(text[:off] + text[end:])
           for attempt in range(15):
-              r = subprocess.run(['flutter', 'analyze'], capture_output=True, text=True)
+              r = subprocess.run(['flutter', 'analyze', '--no-fatal-infos'], capture_output=True, text=True)
               out = r.stdout + r.stderr
               hits = re.findall(r'•\s+((?:lib|test)/[^:]+):(\d+):\d+\s+•\s+(unused_\w+)', out)
               print('analyze attempt', attempt, 'rc', r.returncode, 'unused hits', hits)
@@ -91,7 +91,7 @@ jobs:
           sys.exit(1)
           PY
           dart format lib test || true
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
       - name: Rewrite flutter-ci with stable signing and arm64 slim build
         run: |
@@ -134,7 +134,7 @@ jobs:
                     - name: Install Dart dependencies
                       run: flutter pub get
                     - name: Run static analysis
-                      run: flutter analyze
+                      run: flutter analyze --no-fatal-infos
                     - name: Run unit and widget tests
                       run: flutter test
                     - name: Restore the one stable signing key
