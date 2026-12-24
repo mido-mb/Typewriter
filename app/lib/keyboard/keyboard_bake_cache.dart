@@ -1868,7 +1868,7 @@ class KeyboardBakeCache {
       return;
     }
 
-    if (def.special == KeySpecial.emoji) {
+    if (def.special == KeySpecial.emoji && layer != KeyboardLayer.num && layer != KeyboardLayer.sym && layer != KeyboardLayer.numArabic && layer != KeyboardLayer.symArabic) {
       final strokePaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.2
@@ -1990,8 +1990,8 @@ class KeyboardBakeCache {
     } else if (def.special == KeySpecial.shift) {
       text = cfg.shiftText ?? '';
       isSans = true;
-    } else if (def.id == 'comma') {
-      text = ',';
+    } else if (def.id == 'emoji') { text = '1234'; isSans = true; } else if (def.id == 'comma') {
+      text = (layer == KeyboardLayer.numArabic || layer == KeyboardLayer.symArabic || layer == KeyboardLayer.arabic || (layer == KeyboardLayer.arabicShift || layer == KeyboardLayer.numArabic || layer == KeyboardLayer.symArabic)) ? '،' : ',';
     } else if (def.id == 'dot') {
       text = '.';
     } else if (def.special == KeySpecial.mode) {
@@ -2008,12 +2008,12 @@ class KeyboardBakeCache {
         isSans ||
         isSansPunct ||
         layer == KeyboardLayer.arabic ||
-        layer == KeyboardLayer.arabicShift;
+        (layer == KeyboardLayer.arabicShift || layer == KeyboardLayer.numArabic || layer == KeyboardLayer.symArabic);
     final fontSize = isSans
         ? 39.0
         : ((isSansPunct ||
                   layer == KeyboardLayer.arabic ||
-                  layer == KeyboardLayer.arabicShift)
+                  (layer == KeyboardLayer.arabicShift || layer == KeyboardLayer.numArabic || layer == KeyboardLayer.symArabic))
               ? 52.0
               : (isNum123 ? 47.0 : 64.0));
     final fontFamily = useSans ? 'sans-serif' : 'Arvo';
