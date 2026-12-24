@@ -13,7 +13,7 @@
   <p>
     <a href="https://typewriter-beta.vercel.app/">Live 3D Studio</a> &bull;
     <a href="https://the-habib.github.io/Typewriter/">GitHub Pages</a> &bull;
-    <a href="https://github.com/mido-mb/Typewriter/releases/download/v1.5.2/Typewriter-1.5.2.apk">Download Android APK</a> &bull;
+    <a href="https://github.com/mido-mb/Typewriter/releases/download/v1.5.3/Typewriter-1.5.3.apk">Download Android APK</a> &bull;
     <a href="#interactive-mode-explorer">Interactive Modes</a> &bull;
     <a href="#3d-cad-workbench">3D CAD Workbench</a> &bull;
     <a href="#system-architecture">Architecture</a> &bull;
@@ -30,7 +30,7 @@
     <a href="https://github.com/mido-mb/Typewriter/actions/workflows/web-ci.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/The-habib/Typewriter/web-ci.yml?branch=main&label=Web%203D%20CI&style=for-the-badge&logo=threedotjs&logoColor=white&color=14171f" alt="Web 3D CI" />
     </a>
-    <a href="https://github.com/mido-mb/Typewriter/releases/download/v1.5.2/Typewriter-1.5.2.apk">
+    <a href="https://github.com/mido-mb/Typewriter/releases/download/v1.5.3/Typewriter-1.5.3.apk">
       <img src="https://img.shields.io/github/v/release/mido-mb/Typewriter?style=for-the-badge&color=1b1e25&label=APK%20Release" alt="Latest Release" />
     </a>
     <a href="LICENSE">
@@ -56,7 +56,7 @@
 <div align="center">
   <table>
     <tr>
-      <th align="center" width="50%">Android Classic Keyboard (Arabic + English, 1.5.2, 16.8 MB)</th>
+      <th align="center" width="50%">Android Classic Keyboard (Arabic + English, 1.5.3, 16 MB)</th>
       <th align="center" width="50%">Three.js + GLSL 3D Studio (<code>Full Keys</code> &bull; <code>Split X-Ray</code> &bull; <code>Inside</code> &bull; <code>Exploded</code>)</th>
     </tr>
     <tr>
@@ -268,7 +268,7 @@ Typewriter/
 
 ### 1. Install or Build the Android IME (`app/`)
 
-- **Fastest Install:** Download [**Typewriter 1.5.2 (16.8 MB, arm64)**](https://github.com/mido-mb/Typewriter/releases/download/v1.5.2/Typewriter-1.5.2.apk). Same signing key as 1.1.0; if Android says the package is invalid, uninstall the old copy once, then install - future updates install over the top.
+- **Fastest Install:** Download [**Typewriter 1.5.3 (16 MB, arm64)**](https://github.com/mido-mb/Typewriter/releases/download/v1.5.3/Typewriter-1.5.3.apk). Same signing key as 1.1.0; if Android says the package is invalid, uninstall the old copy once, then install - future updates install over the top.
 - **Build from Source** *(Flutter `>= 3.x`, Dart `^3.14.0`, Android SDK, Java 17)*:
 
 ```bash
