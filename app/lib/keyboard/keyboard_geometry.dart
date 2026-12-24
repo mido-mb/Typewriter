@@ -84,7 +84,7 @@ class KeyDef {
       );
 }
 
-enum KeyboardLayer { abc, num, sym }
+enum KeyboardLayer { abc, num, sym, arabic, arabicShift }
 
 enum MechanismView { classic, crystal, blueprint }
 
@@ -112,6 +112,22 @@ const Map<KeyboardLayer, LayerConfig> kKeyboardLayers = {
     r2: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
     r3: ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
     shiftText: null,
+    modeLabel: '123',
+    modeNumStyle: true,
+  ),
+  KeyboardLayer.arabic: LayerConfig(
+    r1: ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح'],
+    r2: ['ج', 'د', 'ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت'],
+    r3: ['ن', 'م', 'ك', 'ر', 'و', 'ز', 'ة'],
+    shiftText: null,
+    modeLabel: '123',
+    modeNumStyle: true,
+  ),
+  KeyboardLayer.arabicShift: LayerConfig(
+    r1: ['ذ', 'ظ', 'ط', 'ى', 'ء', 'ؤ', 'ئ', 'آ', 'أ', 'إ'],
+    r2: ['ً', 'ٌ', 'ٍ', 'َ', 'ُ', 'ِ', 'ّ', 'ْ', 'ـ'],
+    r3: ['؟', '،', '؛', ':', '.', '!', 'لا'],
+    shiftText: 'ع',
     modeLabel: '123',
     modeNumStyle: true,
   ),
@@ -160,7 +176,89 @@ const Map<String, List<String>> kAccentAlternates = {
   '‘': ["'", '‚'],
   '’': ["'", '′'],
   '/': ['\\', ':'],
+  'ا': ['آ', 'أ', 'إ', 'لا'],
+  'و': ['ؤ'],
+  'ي': ['ئ', 'ى'],
+  'ة': ['ه'],
+  'ه': ['ة'],
 };
+
+/// Decorative Unicode letterforms (mathematical bold serif, like the
+/// typewriter key legends). Arabic has no equivalent decorative alphabet
+/// in Unicode, so Arabic letters get a tatweel (kashida) stretch where it
+/// joins safely; non-joining letters are left unchanged.
+String decorateText(String input) {
+  const upper = '𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙';
+  const lower = '𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳';
+  const digits = '𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗';
+  final up = upper.runes.toList();
+  final lo = lower.runes.toList();
+  final dg = digits.runes.toList();
+  const joining = 'بتثجحخسشصضطظعغفقكلمنهيئ';
+  final out = StringBuffer();
+  final runes = input.runes.toList();
+  for (var i = 0; i < runes.length; i++) {
+    final r = runes[i];
+    if (r >= 0x41 && r <= 0x5A) {
+      out.writeCharCode(up[r - 0x41]);
+    } else if (r >= 0x61 && r <= 0x7A) {
+      out.writeCharCode(lo[r - 0x61]);
+    } else if (r >= 0x30 && r <= 0x39) {
+      out.writeCharCode(dg[r - 0x30]);
+    } else {
+      out.writeCharCode(r);
+      if (joining.contains(String.fromCharCode(r)) &&
+          i + 1 < runes.length &&
+          runes[i + 1] >= 0x621 &&
+          runes[i + 1] <= 0x64A) {
+        out.write('ـ');
+      }
+    }
+  }
+  return out.toString();
+}
+
+/// Offline instant translation: a built-in common-words dictionary
+/// (English <-> Arabic). No network, no data leaves the device.
+/// Unknown words are left unchanged. This is word-by-word, not grammar.
+const Map<String, String> kEnToAr = {
+  'hello': 'مرحبا', 'hi': 'أهلا', 'thanks': 'شكرا', 'thank': 'شكرا',
+  'yes': 'نعم', 'no': 'لا', 'please': 'من فضلك', 'sorry': 'آسف',
+  'good': 'جيد', 'bad': 'سيئ', 'morning': 'صباح', 'night': 'ليل',
+  'today': 'اليوم', 'tomorrow': 'غدا', 'yesterday': 'أمس', 'now': 'الآن',
+  'i': 'أنا', 'you': 'أنت', 'he': 'هو', 'she': 'هي', 'we': 'نحن',
+  'they': 'هم', 'my': 'لي', 'your': 'لك', 'name': 'اسم', 'friend': 'صديق',
+  'brother': 'أخ', 'sister': 'أخت', 'mother': 'أم', 'father': 'أب',
+  'home': 'بيت', 'house': 'منزل', 'work': 'عمل', 'school': 'مدرسة',
+  'time': 'وقت', 'day': 'يوم', 'week': 'أسبوع', 'year': 'سنة',
+  'love': 'حب', 'happy': 'سعيد', 'sad': 'حزين', 'big': 'كبير',
+  'small': 'صغير', 'new': 'جديد', 'old': 'قديم', 'fast': 'سريع',
+  'slow': 'بطيء', 'hot': 'ساخن', 'cold': 'بارد', 'water': 'ماء',
+  'food': 'طعام', 'bread': 'خبز', 'coffee': 'قهوة', 'tea': 'شاي',
+  'money': 'مال', 'phone': 'هاتف', 'car': 'سيارة', 'book': 'كتاب',
+  'write': 'اكتب', 'read': 'اقرأ', 'speak': 'تكلم', 'listen': 'استمع',
+  'go': 'اذهب', 'come': 'تعال', 'see': 'انظر', 'know': 'اعرف',
+  'want': 'أريد', 'need': 'أحتاج', 'like': 'أحب', 'help': 'مساعدة',
+  'where': 'أين', 'when': 'متى', 'why': 'لماذا', 'how': 'كيف',
+  'what': 'ماذا', 'who': 'من', 'here': 'هنا', 'there': 'هناك',
+  'very': 'جدا', 'much': 'كثير', 'little': 'قليل', 'all': 'كل',
+  'one': 'واحد', 'two': 'اثنان', 'three': 'ثلاثة', 'first': 'أول',
+  'beautiful': 'جميل', 'strong': 'قوي', 'easy': 'سهل', 'hard': 'صعب',
+  'right': 'صحيح', 'wrong': 'خطأ', 'true': 'صحيح', 'welcome': 'مرحبا',
+  'bye': 'وداعا', 'god': 'الله', 'peace': 'سلام', 'life': 'حياة',
+  'world': 'عالم', 'people': 'ناس', 'man': 'رجل', 'woman': 'امرأة',
+  'child': 'طفل', 'city': 'مدينة', 'country': 'بلد', 'language': 'لغة',
+  'arabic': 'عربي', 'english': 'إنجليزي', 'word': 'كلمة',
+  'letter': 'حرف', 'keyboard': 'لوحة مفاتيح', 'typewriter': 'آلة كاتبة',
+};
+final Map<String, String> kArToEn = {
+  for (final e in kEnToAr.entries) e.value: e.key,
+};
+String? translateWordOffline(String word) {
+  final lower = word.toLowerCase();
+  if (kEnToAr.containsKey(lower)) return kEnToAr[lower];
+  return kArToEn[word];
+}
 
 const List<KeyDef> kKeyDefs = [
   // Row 1 (exact measured face centers: y = 365, pitch = 127.2, bezel OD = 116)
