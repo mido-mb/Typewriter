@@ -59,11 +59,12 @@ jobs:
               i = off; depth = 0; seen_paren = False
               while i < len(text):
                   c = text[i]
-                  if c in '([{': depth += 1; seen_paren = seen_paren or c == '('
+                  if c in '([': depth += 1; seen_paren = True
+                  elif c == '{' and depth > 0: depth += 1
                   elif c in ')]}': depth -= 1
                   elif c == ';' and depth == 0:
                       end = i + 1; break
-                  elif c == '{' and depth == 1 and seen_paren:
+                  elif c == '{' and depth == 0 and seen_paren:
                       # method body: consume to matching brace
                       d = 1; i += 1
                       while i < len(text) and d:
