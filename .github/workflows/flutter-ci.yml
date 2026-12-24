@@ -51,38 +51,46 @@ jobs:
           echo "TYPEWRITER_STORE_PASSWORD=$PW" >> "$GITHUB_ENV"
           echo "TYPEWRITER_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
           echo "TYPEWRITER_KEY_ALIAS=typewriter" >> "$GITHUB_ENV"
-      - name: Build slim arm64 release APK
-        run: flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=build/symbols
-      - name: Verify signature matches published 1.1.0
+      - name: Build slim split-per-ABI release APKs (32-bit and 64-bit)
+        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --obfuscate --split-debug-info=build/symbols
+      - name: Verify signature, SDK levels, ABIs and alignment
         working-directory: .
         run: |
-          APK=app/build/app/outputs/flutter-apk/app-release.apk
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+          ZIPALIGN=$(ls $ANDROID_HOME/build-tools/*/zipalign | sort -V | tail -1)
           curl -sL -o /tmp/Typewriter-1.1.0.apk https://github.com/mido-mb/Typewriter/releases/download/v1.1.0/Typewriter-1.1.0.apk
           cert() { "$APKSIGNER" verify --print-certs "$1" 2>/dev/null | grep -oE 'certificate SHA-256 digest: [0-9a-f]+' | head -1 | awk '{print $NF}'; }
-          NEW=$(cert "$APK"); OLD=$(cert /tmp/Typewriter-1.1.0.apk)
-          echo "new cert: $NEW"
+          OLD=$(cert /tmp/Typewriter-1.1.0.apk)
           echo "1.1.0 cert: $OLD"
-          "$APKSIGNER" verify --verbose "$APK" | grep -E 'Verified using|Number of signers'
-          test "$NEW" = "$OLD" || { echo '::error::signing certificate changed - updates would fail'; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|native-code"
-          echo "APK size bytes: $(stat -c%s $APK)"
-          sha256sum "$APK"
-          unzip -l "$APK" | sort -k1 -n -r | head -20
-      - name: Upload release APK artifact
+          ls -la app/build/app/outputs/flutter-apk/
+          for APK in app/build/app/outputs/flutter-apk/app-*-release.apk; do
+            echo "===== $APK"
+            NEW=$(cert "$APK")
+            echo "cert: $NEW"
+            test "$NEW" = "$OLD" || { echo '::error::signing certificate changed'; exit 1; }
+            "$APKSIGNER" verify --verbose "$APK" | grep -E 'Verified using|Number of signers'
+            "$AAPT" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|native-code"
+            "$ZIPALIGN" -c -P 16 -v 4 "$APK" | tail -3 || echo 'zipalign 16K check: not 16K aligned'
+            echo "APK size bytes: $(stat -c%s $APK)"
+            sha256sum "$APK"
+            unzip -l "$APK" | grep -E 'lib/|classes' | head -10
+          done
+      - name: Upload release APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: typewriter-android-release-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          name: typewriter-android-release-apks
+          path: app/build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 14
-      - name: Publish GitHub Release APK
+      - name: Publish GitHub Release APKs
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="$(grep '^version:' app/pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)"
-          cp app/build/app/outputs/flutter-apk/app-release.apk "Typewriter-$VERSION.apk"
-          NOTES="Slim Classic-only keyboard: Crystal X-Ray and Blueprint themes removed, arm64 build, much smaller APK. Arabic and English layouts, globe language button, decorative A, instant offline translation, pinned clipboard, light/dark, sounds and haptics kept. Same signing key as 1.1.0, so it installs over the top; if Android still says the package is invalid, uninstall the old copy once, then install this one - future updates will install over the top. Original author: The-habib (MIT)."
-          gh release create "v$VERSION" "Typewriter-$VERSION.apk" --title "Typewriter $VERSION" --notes "$NOTES" || gh release upload "v$VERSION" "Typewriter-$VERSION.apk" --clobber
+          cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "Typewriter-$VERSION-arm64-v8a.apk"
+          cp app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "Typewriter-$VERSION-armeabi-v7a.apk"
+          cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "Typewriter-$VERSION.apk"
+          NOTES="Slim Classic-only keyboard. Two builds: arm64-v8a for 64-bit phones and armeabi-v7a for 32-bit phones (some realme C71 units run 32-bit Android - if the arm64 file says package invalid, install the armeabi-v7a file). Arabic and English layouts, globe language button, decorative A, instant offline translation, pinned clipboard, light/dark, sounds and haptics kept. Same signing key as 1.1.0. Original author: The-habib (MIT)."
+          gh release create "v$VERSION" "Typewriter-$VERSION-arm64-v8a.apk" "Typewriter-$VERSION-armeabi-v7a.apk" "Typewriter-$VERSION.apk" --title "Typewriter $VERSION" --notes "$NOTES" || gh release upload "v$VERSION" "Typewriter-$VERSION-arm64-v8a.apk" "Typewriter-$VERSION-armeabi-v7a.apk" "Typewriter-$VERSION.apk" --clobber
