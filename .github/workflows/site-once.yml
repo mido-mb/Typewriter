@@ -60,14 +60,14 @@ jobs:
           grep -rn -iE 'crystal|blueprint' README.md web/src/components web/index.html || echo 'site theme references: none in components/README'
           grep -rn 'Typewriter-1.5.0.apk' README.md web/src | head
           git diff --stat
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '22'
+          bun-version: latest
       - name: Build site to verify
         working-directory: web
         run: |
-          npm ci || npm install
-          npm run build
+          bun install --frozen-lockfile
+          bun run build
       - name: Commit and push
         run: |
           git config user.name 'mido-mb'
