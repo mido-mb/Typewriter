@@ -116,17 +116,17 @@ const Map<KeyboardLayer, LayerConfig> kKeyboardLayers = {
     modeNumStyle: true,
   ),
   KeyboardLayer.arabic: LayerConfig(
-    r1: ['ح', 'خ', 'ه', 'ع', 'غ', 'ف', 'ق', 'ث', 'ص', 'ض'],
-    r2: ['ت', 'ا', 'ل', 'ب', 'ي', 'س', 'ش', 'د', 'ج'],
-    r3: ['ة', 'ز', 'و', 'ر', 'ك', 'م', 'ن'],
+    r1: ['ج', 'ح', 'خ', 'ه', 'ع', 'غ', 'ف', 'ق', 'ث', 'ص', 'ض'],
+    r2: ['ط', 'ك', 'م', 'ن', 'ت', 'ا', 'ل', 'ب', 'ي', 'س', 'ش'],
+    r3: ['د', 'ظ', 'ز', 'و', 'ة', 'ى', 'ر', 'ؤ', 'ء', 'ذ'],
     shiftText: null,
     modeLabel: '123',
     modeNumStyle: true,
   ),
   KeyboardLayer.arabicShift: LayerConfig(
-    r1: ['إ', 'أ', 'آ', 'ئ', 'ؤ', 'ء', 'ى', 'لا', 'ڨ', 'پ'],
-    r2: ['ً', 'ٌ', 'ٍ', 'َ', 'ُ', 'ِ', 'ّ', 'ْ', 'ـ'],
-    r3: ['؟', '،', '؛', ':', '.', '!', 'لا'],
+    r1: ['چ', 'إ', 'أ', 'آ', 'ئ', 'ؤ', 'ء', 'ى', 'لا', 'ڨ', 'پ'],
+    r2: ['ٓ', 'ٰ', 'ً', 'ٌ', 'ٍ', 'َ', 'ُ', 'ِ', 'ّ', 'ْ', 'ـ'],
+    r3: ['ـ', '»', '«', '؟', '،', '؛', ':', '.', '!', 'لا'],
     shiftText: 'ع',
     modeLabel: '123',
     modeNumStyle: true,
@@ -277,7 +277,7 @@ String? translateWordOffline(String word) {
   return kArToEn[word];
 }
 
-const List<KeyDef> kKeyDefs = [
+const List<KeyDef> kBaseKeyDefs = [
   // Row 1 (exact measured face centers: y = 365, pitch = 127.2, bezel OD = 116)
   KeyDef(
     id: 'r1_0', row: 0, col: 0, x: 88, y: 365, w: 116, h: 116,
@@ -354,7 +354,30 @@ const List<KeyDef> kKeyDefs = [
 
   // Row 4 (y = 804)
   KeyDef(id: 'mode', row: 3, col: 0, x: 102, y: 804, w: 178, h: 114, bars: ['L0'], special: KeySpecial.mode, pill: true),
-  KeyDef(id: 'emoji', row: 3, col: 1, x: 277, y: 804, w: 116, h: 114, bars: ['L1'], special: KeySpecial.emoji),
-  KeyDef(id: 'space', row: 3, col: 2, x: 656, y: 804, w: 616, h: 114, bars: ['SPACE'], special: KeySpecial.space, pill: true, heavy: true),
-  KeyDef(id: 'return', row: 3, col: 3, x: 1136, y: 804, w: 298, h: 114, bars: ['R1', 'R0'], special: KeySpecial.returnKey, pill: true, heavy: true),
+  KeyDef(id: 'comma', row: 3, col: 1, x: 255, y: 804, w: 104, h: 114, bars: ['L1'], stem: StemDef(x: 255, len: 60)),
+  KeyDef(id: 'emoji', row: 3, col: 2, x: 375, y: 804, w: 104, h: 114, bars: [0], special: KeySpecial.emoji, stem: StemDef(x: 375, len: 60)),
+  KeyDef(id: 'space', row: 3, col: 3, x: 660, y: 804, w: 430, h: 114, bars: ['SPACE'], special: KeySpecial.space, pill: true, heavy: true),
+  KeyDef(id: 'dot', row: 3, col: 4, x: 945, y: 804, w: 104, h: 114, bars: [16], stem: StemDef(x: 945, len: 60)),
+  KeyDef(id: 'return', row: 3, col: 5, x: 1145, y: 804, w: 280, h: 114, bars: ['R1', 'R0'], special: KeySpecial.returnKey, pill: true, heavy: true),
+];
+/// Arabic geometry: exact standard rows (11 / 11 / 10) as proper
+/// porcelain keys with the same raised metal levers (bars + stems),
+/// press movement and sounds as every other key.
+bool kArabicGeometry = false;
+List<KeyDef> get kKeyDefs => kArabicGeometry ? kArabicKeyDefs : kBaseKeyDefs;
+final List<KeyDef> kArabicKeyDefs = [
+  for (int i = 0; i < 11; i++)
+    KeyDef(id: 'r1_$i', row: 0, col: i, x: 70.0 + 118.0 * i, y: 365, w: 104, h: 104, bars: [i % 17], stem: StemDef(x: 70.0 + 118.0 * i, len: 112)),
+  for (int i = 0; i < 11; i++)
+    KeyDef(id: 'r2_$i', row: 1, col: i, x: 70.0 + 118.0 * i, y: 500, w: 104, h: 104, bars: [(i * 2) % 17], stem: StemDef(x: 70.0 + 118.0 * i, len: 94)),
+  const KeyDef(id: 'shift', row: 2, col: -1, x: 62, y: 645, w: 104, h: 104, bars: ['L0'], special: KeySpecial.shift, pill: true, stem: StemDef(x: 80, len: 84)),
+  for (int i = 0; i < 10; i++)
+    KeyDef(id: 'r3_$i', row: 2, col: i, x: 175.0 + 108.0 * i, y: 645, w: 96, h: 104, bars: [(i * 2 + 1) % 17], stem: StemDef(x: 175.0 + 108.0 * i, len: 84)),
+  const KeyDef(id: 'backspace', row: 2, col: 10, x: 1252, y: 645, w: 104, h: 104, bars: ['R0'], special: KeySpecial.backspace, isRed: true, pill: true, stem: StemDef(x: 1234, len: 84)),
+  const KeyDef(id: 'mode', row: 3, col: 0, x: 102, y: 804, w: 178, h: 114, bars: ['L0'], special: KeySpecial.mode, pill: true),
+  const KeyDef(id: 'comma', row: 3, col: 1, x: 255, y: 804, w: 104, h: 114, bars: ['L1'], stem: StemDef(x: 255, len: 60)),
+  const KeyDef(id: 'emoji', row: 3, col: 2, x: 375, y: 804, w: 104, h: 114, bars: [0], special: KeySpecial.emoji, stem: StemDef(x: 375, len: 60)),
+  const KeyDef(id: 'space', row: 3, col: 3, x: 660, y: 804, w: 430, h: 114, bars: ['SPACE'], special: KeySpecial.space, pill: true, heavy: true),
+  const KeyDef(id: 'dot', row: 3, col: 4, x: 945, y: 804, w: 104, h: 114, bars: [16], stem: StemDef(x: 945, len: 60)),
+  const KeyDef(id: 'return', row: 3, col: 5, x: 1145, y: 804, w: 280, h: 114, bars: ['R1', 'R0'], special: KeySpecial.returnKey, pill: true, heavy: true),
 ];

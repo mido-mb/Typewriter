@@ -1999,6 +1999,10 @@ class KeyboardBakeCache {
     } else if (def.special == KeySpecial.shift) {
       text = cfg.shiftText ?? '';
       isSans = true;
+    } else if (def.id == 'comma') {
+      text = ',';
+    } else if (def.id == 'dot') {
+      text = '.';
     } else if (def.special == KeySpecial.mode) {
       text = cfg.modeLabel;
       isNum123 = cfg.modeNumStyle;

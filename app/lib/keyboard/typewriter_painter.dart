@@ -1270,6 +1270,10 @@ class TypewriterKeyboardPainter extends CustomPainter {
         label = 'DEL';
       } else if (def.special == KeySpecial.mode) {
         label = cfg.modeLabel;
+      } else if (def.id == 'comma') {
+        label = ',';
+      } else if (def.id == 'dot') {
+        label = '.';
       } else if (def.special == KeySpecial.emoji) {
         label = 'EMOJI';
       } else if (def.special == KeySpecial.returnKey) {

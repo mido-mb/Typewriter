@@ -468,6 +468,12 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       });
       return;
     }
+    if (id == 'comma' || id == 'dot') {
+      final ch = id == 'comma' ? (_prefs.arabicLanguage ? '،' : ',') : '.';
+      _applyShadowCommit(ch);
+      _dispatchKeyAction(action: 'commit', text: ch, sound: 'key');
+      return;
+    }
     if (id == 'emoji') {
       _dispatchKeyAction(action: 'feedbackOnly', sound: 'mode');
       setState(() {
@@ -872,6 +878,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
+    kArabicGeometry = _layer == KeyboardLayer.arabic || _layer == KeyboardLayer.arabicShift;
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
@@ -1095,7 +1102,7 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                 // letters plus ة, so ذ ط ظ get their own round keys in the
                 // free strip above row 1. Same porcelain look, press dip,
                 // sound and commit path as the main keys; nothing moves.
-                if (_layer == KeyboardLayer.arabic)
+                if (false)
                   Positioned(
                     top: 148 * sy,
                     left: 0,
@@ -1169,6 +1176,25 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
                       ],
                     ),
                   ),
+                // Space bar shows the language name, as in standard keyboards.
+                Positioned(
+                  top: 772 * sy,
+                  left: 445 * u,
+                  width: 430 * u,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: Text(
+                        _prefs.arabicLanguage ? 'العربية' : 'English',
+                        style: TextStyle(
+                          color: const Color(0xFF646876),
+                          fontSize: 34 * u,
+                          fontWeight: FontWeight.w600,
+                          height: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 // Accent Popover Overlay
                 if (_accentOwnerKeyId != null && _accentOptions.isNotEmpty)
                   _buildAccentPopover(u, sy),

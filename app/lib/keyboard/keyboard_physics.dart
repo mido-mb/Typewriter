@@ -29,7 +29,10 @@ class BarPhysState {
 /// critically-damped steel bar follow-through, and sympathetic adjacent bar tremor.
 class KeyboardPhysicsController extends ChangeNotifier {
   final Map<String, KeyPhysState> keys = {
-    for (final def in kKeyDefs) def.id: KeyPhysState(def),
+    for (final def in kBaseKeyDefs) def.id: KeyPhysState(def),
+    for (final def in kArabicKeyDefs.where(
+        (d) => !kBaseKeyDefs.any((b) => b.id == d.id)))
+      def.id: KeyPhysState(def),
   };
 
   final Map<Object, BarPhysState> bars = {
