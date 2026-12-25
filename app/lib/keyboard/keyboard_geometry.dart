@@ -749,6 +749,9 @@ const List<KeyDef> kBaseKeyDefs = [
     pill: true,
     heavy: true,
   ),
+  // Search key directly below Return: same pill, lever bars, heavy
+  // movement and sound as Return, sends the search action.
+  KeyDef(id: 'search', row: 4, col: 5, x: 1145, y: 950, w: 280, h: 114, bars: ['R1', 'R0'], special: KeySpecial.returnKey, pill: true, heavy: true),
 ];
 
 /// Arabic geometry: exact standard rows (11 / 11 / 10) as proper
@@ -797,6 +800,7 @@ final List<KeyDef> kStandardKeyDefs = [
       'space' => _moved(k, 726, 512),
       'dot' => _moved(k, 1056, 116),
       'return' => _moved(k, 1221, 182),
+      'search' => _moved(k, 1221, 182),
       _ => _moved(k, _stdX(k), 116),
     },
 ];
@@ -867,5 +871,5 @@ final List<KeyDef> kArabicKeyDefs = [
     stem: StemDef(x: 1265, len: 84),
   ),
   // Bottom row: same standard grid as English.
-  ...kStandardKeyDefs.where((k) => k.row == 3),
+  ...kStandardKeyDefs.where((k) => k.row >= 3),
 ];

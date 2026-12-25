@@ -1905,7 +1905,7 @@ class KeyboardBakeCache {
 
     if (def.special == KeySpecial.returnKey) {
       void drawReturnAction(Paint p) {
-        switch (actionLabel) {
+        switch (def.id == 'search' ? 'search' : actionLabel) {
           case 'search':
             c.drawCircle(const Offset(-4, -4), 15, p);
             c.drawLine(const Offset(7.5, 7.5), const Offset(21, 21), p);

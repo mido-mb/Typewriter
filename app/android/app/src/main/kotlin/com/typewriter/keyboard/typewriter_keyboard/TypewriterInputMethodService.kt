@@ -441,6 +441,7 @@ class TypewriterInputMethodService : InputMethodService() {
                     "deleteWord" -> performDeleteWord(pushContext = false)
                     "moveCursor" -> performMoveCursor(delta, pushContext = false)
                     "return" -> performReturnAction(pushContext = false)
+                    "search" -> performSearchAction()
                     "pasteText" -> performPasteText(text)
                     "selectAll" -> currentInputConnection?.performContextMenuAction(android.R.id.selectAll)
                     "feedbackOnly" -> {}
@@ -716,6 +717,13 @@ class TypewriterInputMethodService : InputMethodService() {
             sendDownUpKeyEvents(keyCode)
         }
         if (pushContext) pushEditorContext()
+    }
+
+    private fun performSearchAction() {
+        val ic = currentInputConnection ?: return
+        if (!ic.performEditorAction(EditorInfo.IME_ACTION_SEARCH)) {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_SEARCH)
+        }
     }
 
     private fun performReturnAction(pushContext: Boolean = true) {
