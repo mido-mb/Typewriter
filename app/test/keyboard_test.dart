@@ -128,7 +128,7 @@ class _TestBridge implements ClipboardCapableBridge {
 void main() {
   group('KeyboardGeometry & Physics', () {
     test('All 32 keys have valid hit rects and non-overlapping centers', () {
-      expect(kKeyDefs.length, 34);
+      expect(kKeyDefs.length, 35);
       final physics = KeyboardPhysicsController();
       for (final def in kKeyDefs) {
         final hit = physics.hitTest(Offset(def.x, def.y));

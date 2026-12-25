@@ -154,6 +154,7 @@ class TypewriterKeyboardPainter extends CustomPainter {
     // 4. Outer Shift & Return columns + bolted slider blocks + Return oval cradle
     _drawLeftShiftColumn(canvas);
     _drawRightReturnColumn(canvas);
+    _drawSearchColumn(canvas);
 
     // 5. Center matrix stems, triple-ring clevis axles, and 32 gimbal C-rings + plunger anvils
     _drawCenterMatrixAndGimbals(canvas);
@@ -953,6 +954,22 @@ class TypewriterKeyboardPainter extends CustomPainter {
           ..strokeWidth = 10.0
           ..color = const Color(0xFF4C515C),
       );
+    }
+  }
+
+  /// Search key below Return: same oval cradle and lever rods,
+  /// moving with the same drop as Return.
+  void _drawSearchColumn(Canvas c) {
+    final pSearch = math.max(0.0, physics.keys['search']?.p ?? 0.0);
+    final searchDrop = pSearch * 15.5;
+    _drawCastRod(c, const Offset(1108.0, 850.0), Offset(1108.0, 942.0 + searchDrop), 10.5, dim: pSearch * 0.28);
+    _drawCastRod(c, const Offset(1174.0, 850.0), Offset(1174.0, 942.0 + searchDrop), 10.5, dim: pSearch * 0.28);
+    if (cache.returnCradleImage != null) {
+      _drawSpriteCentered(c, cache.returnCradleImage, cache.returnCradleBounds, 1136.0, 950.0 + searchDrop, scaleY: 1.0 - pSearch * 0.04);
+    } else {
+      final rRect = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(1136.0, 950.0 + searchDrop), width: 266.0, height: 112.0), const Radius.circular(56.0));
+      c.drawRRect(rRect.shift(const Offset(4.0, 7.0)), _fastSoftShadow2);
+      c.drawRRect(rRect, Paint()..style = PaintingStyle.stroke..strokeWidth = 10.0..color = const Color(0xFF4C515C));
     }
   }
 

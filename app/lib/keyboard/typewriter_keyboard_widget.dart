@@ -696,6 +696,13 @@ class TypewriterKeyboardWidgetState extends State<TypewriterKeyboardWidget>
       }
       return;
     }
+    if (id == 'search') {
+      _lastAutoCorrectRaw = null;
+      _lastAutoCorrectReplaced = null;
+      _lastCommitWasPredictionSpace = false;
+      _dispatchKeyAction(action: 'search', sound: 'return', heavy: true);
+      return;
+    }
     if (id == 'return') {
       _lastAutoCorrectRaw = null;
       _lastAutoCorrectReplaced = null;
